@@ -4,14 +4,14 @@ import PropTypes from "prop-types";
 import Lightbox from "../UI/Lightbox";
 
 // Mosaico (desktop) / carrossel com snap (mobile) com lightbox. Reutilizado na Home e na Reserva.
-function MosaicoFotos({ fotos, rotulo, className = "" }) {
+function MosaicoFotos({ fotos, rotulo, className = "", classeGrade = "" }) {
   const { t } = usePreferencias();
   const [indiceAberto, setIndiceAberto] = useState(null);
   const midias = fotos.map((f) => ({ ...f, alt: t(f.alt), categoria: rotulo }));
 
   return (
     <div className={`rc-gal-wrap ${className}`}>
-      <div className="rc-gal" role="list">
+      <div className={`rc-gal ${classeGrade}`} role="list">
         {fotos.map((f, i) => (
           <button
             type="button"
@@ -40,6 +40,7 @@ MosaicoFotos.propTypes = {
   fotos: PropTypes.array.isRequired,
   rotulo: PropTypes.string.isRequired,
   className: PropTypes.string,
+  classeGrade: PropTypes.string,
 };
 
 export default MosaicoFotos;

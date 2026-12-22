@@ -11,7 +11,7 @@ function LocalizacaoHome() {
         <div className="rc-wrap rc-loc-grid">
           <div className="rc-rv">
             <span className="rc-eyebrow">{t("Localização privilegiada")}</span>
-            <h2>{t("A poucos passos da sua experiência de fé.")}</h2>
+            <h2 className="rc-cortina">{t("A poucos passos da sua experiência de fé.")}</h2>
             <div className="rc-route">
               <span className="rc-n">{t("Recanto Camargo")}</span>
               <span className="rc-t">
@@ -28,7 +28,7 @@ function LocalizacaoHome() {
             </a>
           </div>
 
-          <div className="rc-map rc-rv">
+          <div className="rc-map rc-rv rc-desfoque">
             <iframe title={t("Localização do Recanto Camargo no mapa")} loading="lazy" src={mapaEmbedSrc} />
             <img className="rc-photo" src={fotoBasilica} alt={t("Basílica Nacional de Aparecida")} loading="lazy" decoding="async" />
           </div>
