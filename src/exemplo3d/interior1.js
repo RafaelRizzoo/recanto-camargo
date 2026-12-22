@@ -18,7 +18,7 @@ const letras = (linhas, tam) => (c, w, h) => { c.fillStyle = "#17171a"; c.font =
 const ouAl = () => mat(0xbfc2c5, { metalness: 0.7, roughness: 0.42 });
 
 export function interiorRecanto1(g) {
-  const branco = mat(0xf1f1f0, { roughness: 0.55 }), areia = mat(0xcac5b7), teto = mat(0xf5f5f4), marm = marmore(), marmParede = marmoreNovo("parede", [0.87, 0.875, 0.87], [0.4, 0.41, 0.44], 0.9), PM = [1.5, 1.5], AZ = [1.7, 1.1];
+  const branco = mat(0xf1f1f0, { roughness: 0.55 }), areia = mat(0xc9c8c2), teto = mat(0xf5f5f4), marm = marmore(), marmParede = marmoreNovo("parede", [0.87, 0.875, 0.87], [0.4, 0.41, 0.44], 0.9), PM = [1.5, 1.5], AZ = [1.7, 1.1];
   const esc = mat(0x2e1712, { roughness: 0.28, tipo: "madeira" }), tv = mat(0x2b1510, { roughness: 0.3, tipo: "madeira" }), preto = M.preto(), louca = M.plastico(), al = ouAl(), cromo = M.cromo(), manta = M.manta(), dia = acesa(0xe8eef6, 1.3);
 
   // piso, forro (o jardim de inverno é aberto) e paredes de fora
@@ -62,7 +62,7 @@ export function interiorRecanto1(g) {
   const corda = mat(0xb98a55, { roughness: 1, tipo: "estopa" });
   [[-1.86, 2.0, 0.12, 1.0], [-1.52, 1.78, 0.085, 0.5]].forEach(([x, y, r, c]) => { malha(g, new THREE.TorusGeometry(r, 0.009, 10, 40), corda, x, y, ZS + 0.05); tubo(g, [[x, y + r, ZS + 0.05], [x, y + r + 0.12, ZS + 0.02]], 0.004, corda); for (let i = -4; i <= 4; i++) { const a = i * 0.022; tubo(g, [[x + a, y - Math.sqrt(Math.max(0, r * r - a * a)), ZS + 0.05], [x + a * 1.1, y - r - 0.09 - (4 - Math.abs(i)) * 0.018, ZS + 0.045]], 0.0035, corda); } [-0.06, -0.02, 0.03, 0.07].forEach((d, i) => hera(g, x + d, y - r * 0.8, ZS + 0.07, c * (0.7 + ((i * 7) % 4) * 0.12), 0, 1, i % 2 ? 0x4c8c40 : 0x5fa04c, 0.062, 0.8)); planta(g, x, y - r + 0.02, ZS + 0.09, 0.1, 0x4c8c40, 16, 0.9); });
   // sofás-cama e tapete
-  const bege = mat(0xc9a273, { roughness: 1, tipo: "estopa", side: THREE.DoubleSide }), marinho = mat(0x232b37, { roughness: 1, tipo: "tecido", side: THREE.DoubleSide }), cinzaA = mat(0x55585e, { roughness: 1, tipo: "estopa", side: THREE.DoubleSide }), clarA = mat(0xb9babb, { roughness: 1, tipo: "estopa", side: THREE.DoubleSide }), palha = mat(0xc8b08d, { roughness: 1, tipo: "estopa", side: THREE.DoubleSide });
+  const bege = mat(0xcbad88, { roughness: 1, tipo: "estopa", side: THREE.DoubleSide }), marinho = mat(0x232b37, { roughness: 1, tipo: "tecido", side: THREE.DoubleSide }), cinzaA = mat(0x55585e, { roughness: 1, tipo: "estopa", side: THREE.DoubleSide }), clarA = mat(0xb9babb, { roughness: 1, tipo: "estopa", side: THREE.DoubleSide }), palha = mat(0xcfbfa6, { roughness: 1, tipo: "estopa", side: THREE.DoubleSide });
   grupo(g, -0.2, 0, ZS + 0.02, 0, (t) => V.sofaCama(t, 1.74, { base: mat(0x43281e, { roughness: 0.8, tipo: "couro" }), capa: { m: bege, barra: 0.13 }, almofadas: [[-0.46, palha, 0.42, 0.08], [-0.02, bege, 0.4, -0.1], [0.5, palha, 0.4, 0.06]] }));
   grupo(g, -0.38, 0, -0.2, PI, (t) => V.sofaCama(t, 1.82, { base: mat(0x4a3a34, { roughness: 0.8, tipo: "couro" }), capa: { m: marinho, barra: 0.2 }, almofadas: [[-0.52, cinzaA, 0.42, 0.12], [-0.1, clarA, 0.4, -0.08], [0.55, cinzaA, 0.42, -0.1]] }));
   V.felpudo(g, -1.08, 0.7, -1.13, -1.98, 0, 0.032, 0x4a4e57);
