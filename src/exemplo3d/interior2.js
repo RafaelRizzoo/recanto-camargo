@@ -15,7 +15,7 @@ export function interiorRecanto2(g, portaVaranda, janela) {
   const branco = mat(0xf1efec, { roughness: 0.55 }), teto = mat(0xf6f4f1), PISO = [0.46, 0.46], AZ = [0.34, 0.48];
   const piso = ceramica("#e9e1d3", "#6d625a", 4, 0.012, 0.2), azulejo = ceramica("#f4f3f0", "#a08a78", 4, 0.014, 0.13);
   const degrau = mat(0xe3d9c9, { roughness: 0.3 }), madeira = mat(0x70503a, { roughness: 0.45, tipo: "madeira" }), grafite = mat(0x4b4c50, { roughness: 0.4 });
-  const preto = M.preto(), louca = M.plastico(), cromo = M.cromo(), inox = M.inox(), granito = granitoNovo("#2b2523", "#4b403c", "#75655d", "#97857a");
+  const preto = M.preto(), louca = M.plastico(), cromo = M.cromo(), inox = M.inox(), granito = granitoNovo("#2e2e2b", "#4c4b46", "#6c6a63", "#8f8c83");
 
   // níveis da planta
   const zPe = pz(789), zMeio = pz(611), zMuro = pz(635), zFundoEsc = pz(534), zBalcao = pz(510), xEsc = px(833), xSofa = px(857), xVao = px(946);
