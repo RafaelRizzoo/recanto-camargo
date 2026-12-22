@@ -1,7 +1,7 @@
 // Recanto 2, 1º andar, a partir da planta rascunhada por Rizzo e das fotos.
 // A planta não tem cotas: a escala usa a largura estimada da fachada (428 px do rascunho = 4,94 m).
 import * as THREE from "three";
-import { mat, malha, caixa, parede, textura, planta, vaso, cortina, esquadria, rnd, bloco, cone, bola, torno, tubo, superficie, hera, grupo, acesa } from "./pecas.js";
+import { mat, malha, caixa, parede, textura, planta, vaso, cortina, esquadria, rnd, bloco, cone, bola, torno, tubo, superficie, hera, grupo, placa, acesa } from "./pecas.js";
 import { ceramica, granitoNovo } from "./acabamento.js";
 import { loucas, mosaico, azulejoBege, lixeira } from "./banheiro.js";
 import * as V from "./moveis.js";
@@ -104,7 +104,7 @@ export function interiorRecanto2(g, portaVaranda, janela) {
   });
   torno(g, [[0, 0], [0.1, 0], [0.1, 0.03], [0.085, 0.04], [0, 0.04]], nx, Y + 0.782, mz0 - 0.68, preto); V.santa(g, nx, Y + 0.82, mz0 - 0.68, 1.15, 0x8a6a34);
   { const z = mz0 - 0.3, y = Y + 0.782; torno(g, [[0, 0.004], [0.062, 0.004], [0.07, 0.05], [0.055, 0.2], [0.075, 0.3], [0.071, 0.3], [0.05, 0.2]], nx, y, z, M.vidroClaro()); for (let i = 0; i < 40; i++) { const an = rnd() * 6.3, r = rnd() * 0.05; bola(g, nx + Math.cos(an) * r, y + 0.018 + rnd() * 0.055, z + Math.sin(an) * r, 0.011, 0.008, 0.01, mat([0x8d8378, 0xb9b0a3, 0x5f5850][i % 3], { roughness: 0.5 })); }
-    const galho = mat(0x6b4326, { roughness: 0.8 }); for (let i = 0; i < 7; i++) { const an = i * 0.9 + 0.4, l = 0.13 + (i % 3) * 0.05, h = 0.55 + ((i * 3) % 5) * 0.09, tp = [nx - Math.abs(Math.cos(an)) * l * 0.7, y + h, z + Math.sin(an) * l * 1.5], md = [nx, y + h * 0.5, z + Math.sin(an) * l * 0.4]; tubo(g, [[nx, y + 0.06, z], md, tp], 0.004, galho); for (let k = 0; k < 5; k++) { const q = 0.3 + k * 0.17; planta(g, md[0] + (tp[0] - md[0]) * q, md[1] + (tp[1] - md[1]) * q, md[2] + (tp[2] - md[2]) * q, 0.095, [0xc2571f, 0xd9702a, 0xa8441a][k % 3], 5, 0.4, "redonda"); } } }
+    const galho = mat(0x6b4326, { roughness: 0.8 }); for (let i = 0; i < 7; i++) { const an = i * 0.9 + 0.4, l = 0.13 + (i % 3) * 0.05, h = 0.55 + ((i * 3) % 5) * 0.09, tp = [nx - Math.abs(Math.cos(an)) * l * 0.7, y + h, z + Math.sin(an) * l * 1.5], md = [nx, y + h * 0.5, z + Math.sin(an) * l * 0.4]; tubo(g, [[nx, y + 0.06, z], md, tp], 0.004, galho); for (let k = 0; k < 5; k++) { const q = 0.3 + k * 0.17; planta(g, md[0] + (tp[0] - md[0]) * q, md[1] + (tp[1] - md[1]) * q, md[2] + (tp[2] - md[2]) * q, 0.1, [0xb4511f, 0xcb6a2c, 0x96401c][k % 3], 8, 0.35, "comum"); } } }
 
   // quadro de três partes na parede do sofá
   { const q = malha(g, new THREE.PlaneGeometry(1.2, 0.78), new THREE.MeshStandardMaterial({ map: V.arvoreTripla(), transparent: true, alphaTest: 0.3, roughness: 0.6 }), xSofa + 0.02, Y + 1.68, sc); q.rotation.y = PI / 2; }
@@ -133,8 +133,10 @@ export function interiorRecanto2(g, portaVaranda, janela) {
   // parede da janela: gaveteiro com a fritadeira e bebedouro
   const wz = zJanela, gx = xPia + 0.36;
   esquadria(g, ...jc, wz - 0.06, M.aluminio(), true); bloco(g, jc[0], jc[2], jc[1], jc[3], wz - 0.1, wz - 0.11, acesa(0xaeb9cc, 0.9));
-  const cortR = (w, h, x, y, z, ry = 0) => { const t = renda.map.clone(); t.repeat.set(w * 3.2, h * 3.2); const p = malha(g, superficie(80, 6, (u, v) => [(u - 0.5) * w, (v - 0.5) * h, Math.sin(u * w * 44) * 0.013 * (1.2 - v)]), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.06, side: THREE.DoubleSide, roughness: 1 }), x, y, z); p.rotation.y = ry; p.castShadow = false; };
-  cortR(0.98, 0.78, -0.35, Y + 1.62, wz + 0.05); cortR(1.02, 0.26, -0.35, Y + 2.2, wz + 0.075); { const v = cone(g, 0.01, 0.01, 1.1, -0.35, Y + 2.33, wz + 0.06, cromo); v.rotation.z = PI / 2; }
+  const forro = mat(0xffffff, { transparent: true, opacity: 0.48, roughness: 1, side: THREE.DoubleSide }), cortR = (w, h, x, y, z, ry = 0) => { const t = renda.map.clone(); t.repeat.set(w * 3.2, h * 3.2); const p = malha(g, superficie(80, 6, (u, v) => [(u - 0.5) * w, (v - 0.5) * h, Math.sin(u * w * 44) * 0.013 * (1.2 - v)]), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.06, side: THREE.DoubleSide, roughness: 1 }), x, y, z); p.rotation.y = ry; p.castShadow = false; const f = malha(g, superficie(80, 4, (u, v) => [(u - 0.5) * w, (v - 0.5) * h, Math.sin(u * w * 44) * 0.012 - 0.008]), forro, x, y, z); f.rotation.y = ry; f.castShadow = false; };
+  // estampa miúda na barra da cortina, como na foto
+  const estampa = (w, x, y, z, ry = 0) => placa(g, w, 0.14, x, y, z, ry, (c, a, h) => { for (let i = 0; i < 6; i++) { const X = (i + 0.5) * (a / 6), k = i % 2 ? "#3a3a40" : "#b23a34"; c.fillStyle = c.strokeStyle = k; c.lineWidth = 6; c.beginPath(); c.moveTo(X - 26, h * 0.42); c.lineTo(X + 26, h * 0.42); c.quadraticCurveTo(X + 22, h * 0.8, X, h * 0.8); c.quadraticCurveTo(X - 22, h * 0.8, X - 26, h * 0.42); c.fill(); c.beginPath(); c.arc(X + 30, h * 0.55, 10, -1.6, 1.6); c.stroke(); c.beginPath(); c.moveTo(X - 6, h * 0.34); c.quadraticCurveTo(X + 6, h * 0.22, X - 2, h * 0.1); c.stroke(); } }, 1024);
+  cortR(0.98, 0.96, -0.35, Y + 1.71, wz + 0.05); estampa(0.96, -0.35, Y + 1.34, wz + 0.075); cortR(1.02, 0.26, -0.35, Y + 2.2, wz + 0.075); { const v = cone(g, 0.01, 0.01, 1.1, -0.35, Y + 2.33, wz + 0.06, cromo); v.rotation.z = PI / 2; }
   bloco(g, gx - 0.28, gx + 0.28, Y + 0.08, Y + 0.84, wz + 0.4, wz + 0.01, clara); [-0.24, 0.24].forEach((x) => [0.05, 0.36].forEach((d) => cone(g, 0.014, 0.02, 0.08, gx + x, Y + 0.04, wz + d, clara))); [0, 1, 2].forEach((i) => { bloco(g, gx - 0.265, gx + 0.265, Y + 0.1 + i * 0.245, Y + 0.335 + i * 0.245, wz + 0.416, wz + 0.4, clara); caixa(g, 0.2, 0.014, 0.02, gx, Y + 0.28 + i * 0.245, wz + 0.427, cromo); });
   V.airfryer(g, gx, Y + 0.84, wz + 0.19); caixa(g, 0.3, 0.8, 0.012, -0.16, Y + 0.4, wz + 0.02, louca); V.macio(g, 0.34, 0.82, 0.32, -0.16, Y + 0.41, wz + 0.18, louca, 0.02); grupo(g, -0.16, Y + 0.82, wz + 0.03, 0, V.bebedouro);
 

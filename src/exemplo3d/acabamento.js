@@ -78,4 +78,4 @@ export const tijolos = (cores, rejunte, o = {}) => {
   const bumpMap = campo(512, 512, (u, v) => { const [l, i, a, b] = peca(u, v); return lim(Math.min(a, b) * (0.6 + 0.25 * ruido(l * 5.3, i * 2.9) + 0.25 * fbm(u * 30, v * 30, 30, 3))); });
   return new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: relevo, roughness: rug });
 };
-export const granitoNovo = (a, b, c, d) => new THREE.MeshStandardMaterial({ roughness: 0.14, map: campo(512, 512, (u, v) => { const k = [a, b, c, d].map((x) => { const q = new THREE.Color(x).convertLinearToSRGB(); return [q.r, q.g, q.b]; }), n = ruido(u * 90, v * 90, 90) * 0.6 + fbm(u * 20, v * 20, 20, 2) * 0.4; return n < 0.36 ? k[0] : n < 0.52 ? k[1] : n < 0.68 ? k[2] : k[3]; }, true) });
+export const granitoNovo = (a, b, c, d) => new THREE.MeshStandardMaterial({ roughness: 0.14, map: campo(512, 512, (u, v) => { const k = [a, b, c, d].map((x) => { const q = new THREE.Color(x).convertLinearToSRGB(); return [q.r, q.g, q.b]; }), n = ruido(u * 150, v * 150, 150) * 0.62 + fbm(u * 44, v * 44, 44, 2) * 0.38; return n < 0.36 ? k[0] : n < 0.52 ? k[1] : n < 0.68 ? k[2] : k[3]; }, true) });
