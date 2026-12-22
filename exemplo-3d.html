@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recantos em 3D — exemplo | Recanto Camargo</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/exemplo3d/estilo.css">
+</head>
+<body>
+  <div id="palco" aria-hidden="false">
+    <div id="vista"><div id="mundo"></div></div>
+    <div id="sombra"></div>
+
+    <header class="topo">
+      <a class="marca" href="#" id="marca">Recanto Camargo</a>
+      <span class="selo" id="selo"></span>
+    </header>
+
+    <div class="hero" id="hero">
+      <span class="eyebrow">Aparecida · SP</span>
+      <h1>Entre nos<br>recantos.</h1>
+      <p>Role a página e caminhe por dentro das duas casas, cômodo por cômodo.</p>
+      <span class="dica">Role para entrar <i></i></span>
+    </div>
+
+    <div class="trilho" id="trilho" aria-label="Cômodos"></div>
+
+    <div class="contador" id="contador">
+      <small id="cRec"></small>
+      <div><b id="cNum">01</b><span id="cNome"></span></div>
+    </div>
+
+    <div class="final" id="final">
+      <span class="eyebrow">Gostou do passeio?</span>
+      <h2>Agora escolha<br>o seu recanto.</h2>
+      <div class="acoes">
+        <a class="btn cheio" id="linkReserva" href="#">Ver datas e reservar</a>
+        <a class="btn linha" id="linkTopo" href="#">Rever o passeio</a>
+      </div>
+    </div>
+  </div>
+  <div id="rolagem"></div>
+  <script type="module" src="/src/exemplo3d/main.js"></script>
+</body>
+</html>
