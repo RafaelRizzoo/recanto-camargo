@@ -1,7 +1,7 @@
 // Recanto 1, térreo, a partir do rascunho de Rizzo (sem cotas) e das fotos de 2026-12-22.
 // Medidas estimadas. A profundidade usa outra escala, porque no rascunho os cômodos estão achatados em relação às fotos.
 import * as THREE from "three";
-import { mat, malha, caixa, parede, paredeX, uvMetro, textura, planta, vaso, cortina, esquadria, rnd, bloco, cone, bola, torno, tubo, superficie, hera, rafia, grupo, placa, acesa } from "./pecas.js";
+import { mat, malha, caixa, parede, paredeX, uvMetro, textura, planta, vaso, cortina, esquadria, rnd, bloco, cone, bola, torno, tubo, superficie, hera, buxo, rafia, grupo, placa, acesa } from "./pecas.js";
 import { marmoreNovo, ceramica, tijolos } from "./acabamento.js";
 import { loucas, chuveiro, mosaicoCinza, lixeira, vidroBox } from "./banheiro.js";
 import * as V from "./moveis.js";
@@ -60,10 +60,10 @@ export function interiorRecanto1(g) {
   grupo(g, E + 0.32, 0, -1.75, PI / 2, (t) => { V.mesaTorneada(t, 0.8, 0.42, 0.48, tv, { curva: true }); torno(t, [[0, 0], [0.028, 0], [0.036, 0.04], [0.02, 0.1], [0.028, 0.13], [0.024, 0.128]], -0.26, 0.48, 0, M.louca()); caixa(t, 0.16, 0.02, 0.045, 0.24, 0.49, 0.1, preto); }); vaso(g, E + 0.34, 0.53, -1.75, 0.052, 0x5a3324, "barro"); planta(g, E + 0.34, 0.55, -1.75, 0.13, 0x3f8a3a, 30, 0.4);
   // dois pendentes de macramê com hera
   const corda = mat(0xb98a55, { roughness: 1, tipo: "estopa" });
-  [[-1.86, 2.0, 0.12, 1.0], [-1.52, 1.78, 0.085, 0.5]].forEach(([x, y, r, c]) => { malha(g, new THREE.TorusGeometry(r, 0.009, 10, 40), corda, x, y, ZS + 0.05); tubo(g, [[x, y + r, ZS + 0.05], [x, y + r + 0.12, ZS + 0.02]], 0.004, corda); for (let i = -4; i <= 4; i++) { const a = i * 0.022; tubo(g, [[x + a, y - Math.sqrt(Math.max(0, r * r - a * a)), ZS + 0.05], [x + a * 1.1, y - r - 0.09 - (4 - Math.abs(i)) * 0.018, ZS + 0.045]], 0.0035, corda); } [-0.06, -0.02, 0.03, 0.07].forEach((d, i) => hera(g, x + d, y - r * 0.8, ZS + 0.07, c * (0.7 + ((i * 7) % 4) * 0.12), 0, 1, i % 2 ? 0x4c8c40 : 0x5fa04c, 0.062, 0.8)); planta(g, x, y - r + 0.02, ZS + 0.09, 0.1, 0x4c8c40, 16, 0.9); });
+  [[-1.86, 2.0, 0.12, 1.0], [-1.52, 1.78, 0.085, 0.14]].forEach(([x, y, r, c]) => { malha(g, new THREE.TorusGeometry(r, 0.009, 10, 40), corda, x, y, ZS + 0.05); tubo(g, [[x, y + r, ZS + 0.05], [x, y + r + 0.12, ZS + 0.02]], 0.004, corda); for (let i = -4; i <= 4; i++) { const a = i * 0.022; tubo(g, [[x + a, y - Math.sqrt(Math.max(0, r * r - a * a)), ZS + 0.05], [x + a * 1.1, y - r - 0.09 - (4 - Math.abs(i)) * 0.018, ZS + 0.045]], 0.0035, corda); } [-0.06, -0.02, 0.03, 0.07].forEach((d, i) => hera(g, x + d, y - r * 0.8, ZS + 0.07, c * (0.7 + ((i * 7) % 4) * 0.12), 0, 1, i % 2 ? 0x4c8c40 : 0x5fa04c, 0.062, 0.8)); planta(g, x, y - r + 0.02, ZS + 0.09, 0.1, 0x4c8c40, 16, 0.9); });
   // sofás-cama e tapete
   const bege = mat(0xcbad88, { roughness: 1, tipo: "estopa", side: THREE.DoubleSide }), marinho = mat(0x232b37, { roughness: 1, tipo: "tecido", side: THREE.DoubleSide }), cinzaA = mat(0x55585e, { roughness: 1, tipo: "estopa", side: THREE.DoubleSide }), clarA = mat(0xb9babb, { roughness: 1, tipo: "estopa", side: THREE.DoubleSide }), palha = mat(0xcfbfa6, { roughness: 1, tipo: "estopa", side: THREE.DoubleSide });
-  grupo(g, -0.2, 0, ZS + 0.02, 0, (t) => V.sofaCama(t, 1.74, { base: mat(0x43281e, { roughness: 0.8, tipo: "couro" }), capa: { m: bege, barra: 0.13 }, almofadas: [[-0.46, palha, 0.42, 0.08], [-0.02, bege, 0.4, -0.1], [0.5, palha, 0.4, 0.06]] }));
+  grupo(g, -0.2, 0, ZS + 0.02, 0, (t) => V.sofaCama(t, 1.74, { base: mat(0x43281e, { roughness: 0.8, tipo: "couro" }), capa: { m: bege, barra: 0.13 }, almofadas: [[-0.46, palha, 0.42, 0.08], [-0.02, bege, 0.4, -0.1]] }));
   grupo(g, -0.38, 0, -0.2, PI, (t) => V.sofaCama(t, 1.82, { base: mat(0x4a3a34, { roughness: 0.8, tipo: "couro" }), capa: { m: marinho, barra: 0.2 }, almofadas: [[-0.52, cinzaA, 0.42, 0.12], [-0.1, clarA, 0.4, -0.08], [0.55, cinzaA, 0.42, -0.1]] }));
   V.felpudo(g, -1.08, 0.7, -1.13, -1.98, 0, 0.032, 0x4a4e57);
   { const p = malha(g, new THREE.PlaneGeometry(1.14, 0.742), new THREE.MeshStandardMaterial({ map: V.arvoreTripla(), transparent: true, alphaTest: 0.3, roughness: 0.6 }), -0.12, 1.76, ZS + 0.014); p.castShadow = true; }
@@ -112,8 +112,8 @@ export function interiorRecanto1(g) {
 
   // JARDIM DE INVERNO: treliça de madeira com hera e vasos, e a palmeira
   const zj = ZQ - 0.8, rip = mat(0x5a3b2d, { roughness: 0.9, tipo: "madeira" }); for (let i = 0; i < 15; i++) { const r = caixa(g, 0.022, 0.08, 1.1, E + 0.062 + rnd() * 0.004, 1.62 + i * 0.106, zj, rip); r.rotation.x = (rnd() - 0.5) * 0.008; } [-0.42, 0, 0.42].forEach((d) => caixa(g, 0.035, 1.6, 0.05, E + 0.028, 2.36, zj + d, rip));
-  for (let k = 0; k < 13; k++) hera(g, E + 0.085, 3.12 - (k % 3) * 0.12, zj + 0.5 - k * 0.082, 1.0 + ((k * 5) % 7) * 0.17, 1, 0, k % 2 ? 0x4f9a45 : 0x6cae5c, 0.047, 1.05);
-  [[2.34, 0.3], [2.2, -0.04], [2.06, -0.38]].forEach(([y, d]) => { vaso(g, E + 0.17, y, zj + d, 0.085, 0x1c1c1f); planta(g, E + 0.17, y + 0.04, zj + d, 0.19, 0x3f9a3a, 54, 0.4); });
+  for (let k = 0; k < 13; k++) hera(g, E + 0.085, 3.12 - (k % 3) * 0.12, zj + 0.5 - k * 0.082, 1.0 + ((k * 5) % 7) * 0.17, 1, 0, k % 2 ? 0x3c7a34 : 0x568f48, 0.047, 1.05);
+  [[2.34, 0.3], [2.2, -0.04], [2.06, -0.38]].forEach(([y, d]) => { vaso(g, E + 0.17, y, zj + d, 0.085, 0x1c1c1f); buxo(g, E + 0.17, y + 0.02, zj + d, 0.105); });
   vaso(g, -1.78, 0.21, ZQ - 0.52, 0.2, 0x2a211d, "barro"); rafia(g, -1.78, 0.3, ZQ - 0.52, 1.15, 8); vaso(g, -0.98, 0.12, ZQ - 0.28, 0.12, 0xa5532f, "barro"); planta(g, -0.98, 0.17, ZQ - 0.28, 0.34, 0x4c9a3c, 40, 0.6, "larga");
   const cano = mat(0xd8cbb4, { roughness: 0.5 }); cone(g, 0.045, 0.045, 4.2, E + 0.07, 2.1, ZQ - 0.06, cano); [0.5, 1.9, 3.3].forEach((y) => cone(g, 0.052, 0.052, 0.06, E + 0.07, y, ZQ - 0.06, cano)); torno(g, [[0, 0], [0.07, 0], [0.07, 0.004], [0, 0.005]], -1.3, 0.001, zj, M.inox());
 

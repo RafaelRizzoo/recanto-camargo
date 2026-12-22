@@ -28,7 +28,7 @@ const TIPOS = {
   tecido: () => ({ e: [0.09, 0.09], bumpMap: campo(256, 256, trama(28)), bumpScale: 0.0016, map: campo(256, 256, (u, v) => 0.72 + 0.2 * trama(28)(u, v) + 0.08 * fbm(u * 12, v * 12, 12, 2), true) }),
   estopa: () => ({ e: [0.16, 0.16], bumpMap: campo(256, 256, trama(20)), bumpScale: 0.003, map: campo(256, 256, (u, v) => 0.6 + 0.3 * trama(20)(u, v) + 0.1 * fbm(u * 10, v * 10, 10, 3), true) }),
   linho: () => ({ e: [0.9, 0.9], bumpMap: campo(512, 512, (u, v) => { const w = fbm(u * 3 + 7, v * 3, 3, 3) * 1.4; return 0.75 * Math.abs(fbm(u * 5 + w, v * 5 + w, 64, 3) - 0.5) * 2 + 0.25 * fbm(u * 9, v * 3, 9, 3); }), bumpScale: 0.03 }),
-  atoalhado: () => ({ e: [0.07, 0.07], bumpMap: campo(128, 128, (u, v) => ruido(u * 26, v * 26, 26)), bumpScale: 0.0045, map: campo(128, 128, (u, v) => 0.78 + 0.22 * ruido(u * 26, v * 26, 26), true) }),
+  atoalhado: () => ({ e: [0.07, 0.07], bumpMap: campo(128, 128, (u, v) => ruido(u * 26, v * 26, 26)), bumpScale: 0.0045, map: campo(128, 128, (u, v) => 0.88 + 0.12 * ruido(u * 26, v * 26, 26), true) }),
   madeira: () => { const f = (u, v) => { const w = fbm(u * 2, v * 4, 4, 3), an = 0.5 + 0.5 * Math.sin((v * 7 + w * 2.6) * 6.283), fi = fbm(u * 6, v * 90, 90, 3); return lim(0.24 * an + 0.56 * fi + 0.2 * ruido(u * 24, v * 220, 220)); }; return { e: [0.95, 0.42], map: campo(512, 512, (u, v) => { const k = f(u, v); return [0.6 + 0.42 * k, 0.56 + 0.45 * k, 0.52 + 0.47 * k].map((x) => lim(x)); }, true), bumpMap: campo(512, 512, f), bumpScale: 0.0009 }; },
   // porta envernizada: brilho com as ondas do verniz
   verniz: () => ({ e: [0.55, 1.6], bumpMap: campo(256, 256, (u, v) => 0.7 * fbm(u * 16, v * 3, 16, 3) + 0.3 * fbm(u * 40, v * 24, 40, 2)), bumpScale: 0.004 }),

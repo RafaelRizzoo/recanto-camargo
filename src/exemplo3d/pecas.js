@@ -62,6 +62,11 @@ export function arbusto(g, x, y, z, r, cor, n = 180, flor) {
   folhagem(g, FOLHA.copa, f, cor); if (q.length) folhagem(g, FOLHA.copa, q, flor);
 }
 // ramo de hera pendurado: nx, nz é a direção para onde as folhas olham
+// buxinho: bola de folhas miúdas
+export function buxo(g, x, y, z, r, cor = 0x3f9a3a, n = 340) {
+  const itens = []; for (let i = 0; i < n; i++) { const h = 1 - (i / n) * 1.25, a = i * 2.39996, q = Math.sqrt(Math.max(0, 1 - h * h)), k = r * (0.86 + rnd() * 0.2), o = new THREE.Object3D(); o.position.set(x + Math.cos(a) * q * k, y + h * k * 0.8, z - Math.sin(a) * q * k); o.rotation.set((rnd() - 0.5) * 1.6, a, 0.1 + rnd() * 1.5, "YXZ"); o.scale.setScalar(r * (0.3 + rnd() * 0.14)); itens.push(o); }
+  bola(g, x, y - r * 0.12, z, r * 0.68, r * 0.55, r * 0.68, miolo); return folhagem(g, FOLHA.redonda, itens, cor);
+}
 export function hera(g, x, y, z, comp, nx, nz, cor = 0x4f9443, tam = 0.05, cheio = 1) {
   const n = Math.max(3, Math.round((comp / 0.05) * cheio)), itens = [], pts = [], fase = rnd() * 6;
   for (let i = 0; i <= 8; i++) { const k = i / 8, s = Math.sin(k * 5 + fase) * 0.018; pts.push([x + nz * s + nx * 0.008, y - k * comp, z + nx * s + nz * 0.008]); }
