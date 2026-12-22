@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { mat, caixa, parede, textura, planta, vaso, vidro, luzDentro, cortina, esquadria, bloco, juntar, tubo, torno, cone, bola, hera, grupo, acesa } from "./pecas.js";
 import { tijolos } from "./acabamento.js";
-import { M as MT, mesaTorneada } from "./moveis.js";
+import { M as MT } from "./moveis.js";
 import { interiorRecanto2, LUZES_1 } from "./interior2.js";
 import { interiorRecanto1, gourmetRecanto1, marmore, LUZES_R1 } from "./interior1.js";
 import { segundoAndar, terceiroAndar, vista, LUZES_23 } from "./andares.js";
@@ -104,7 +104,7 @@ export function recanto1(celular) {
   // a entrada fica 20 cm para a direita: a sala avança para a esquerda, sob a escada
   const casa = new THREE.Group(), g = new THREE.Group(); g.position.x = 0.2; casa.add(g);
   const M = MEDIDAS.r1, L = M.largura / 2, H = M.altura, F = M.fundo;
-  const areia = mat(0xcfa978, { roughness: 1, tipo: "areia" }), claro = mat(0xefedea), escuro = mat(0x2a1713, { roughness: 0.24, tipo: "madeira" });
+  const areia = mat(0xcbb084, { roughness: 1, tipo: "areia" }), claro = mat(0xefedea), escuro = mat(0x2a1713, { roughness: 0.24, tipo: "madeira" });
   const pt = [0.72, 0, 1.66, 2.15], jn = [-1.6, 1.08, -0.1, 2.13];
   parede(g, -L, 0, L, H, 0, 0.16, [pt, jn], areia);
   caixa(g, 0.12, H, F, -L - 0.06, H / 2, F / 2, claro); caixa(g, 0.12, H, F, L + 0.06, H / 2, F / 2, claro);
@@ -130,7 +130,7 @@ export function recanto1(celular) {
 
   // banco, tapete, plantas, treliças e luminária que aparecem na foto
   const mad = mat(0x3a211a, { roughness: 0.35, tipo: "madeira" });
-  grupo(g, -0.85, 0, 0.42, 0, (t) => { for (let i = 0; i < 4; i++) caixa(t, 1.16, 0.032, 0.078, 0, 0.5, -0.128 + i * 0.085, mad); mesaTorneada(t, 1.1, 0.32, 0.49, mad, { gav: 0.05 }); caixa(t, 0.96, 0.035, 0.035, 0, 0.15, 0, mad); [-1, 1].forEach((k) => caixa(t, 0.035, 0.035, 0.24, k * 0.49, 0.15, 0, mad)); });
+  grupo(g, -0.85, 0, 0.42, 0, (t) => { for (let i = 0; i < 4; i++) caixa(t, 1.16, 0.032, 0.078, 0, 0.5, -0.128 + i * 0.085, mad); caixa(t, 1.02, 0.05, 0.03, 0, 0.455, 0.12, mad); caixa(t, 1.02, 0.05, 0.03, 0, 0.455, -0.12, mad); [-1, 1].forEach((a) => [-1, 1].forEach((b) => { const p = caixa(t, 0.055, 0.49, 0.055, a * 0.47, 0.243, b * 0.12, mad); p.rotation.z = a * 0.05; })); caixa(t, 0.96, 0.035, 0.035, 0, 0.15, 0, mad); [-1, 1].forEach((k) => caixa(t, 0.035, 0.035, 0.24, k * 0.49, 0.15, 0, mad)); });
   caixa(g, 0.95, 0.015, 0.58, 1.18, 0.01, 0.5, new THREE.MeshStandardMaterial({ roughness: 1, map: textura(128, 96, (c) => { c.fillStyle = "#b9a57c"; c.fillRect(0, 0, 128, 96); c.strokeStyle = "#40281f"; c.lineWidth = 5; [8, 40, 72].forEach((x) => { c.strokeRect(x, 14, 38, 30); c.strokeRect(x + 12, 50, 38, 30); }); }) }));
   vaso(g, -1.4, 0.21, 1.35, 0.22, 0x33251f, "barro"); planta(g, -1.4, 0.34, 1.35, 0.78, 0x3f8138, 54, 0.35, "larga"); planta(g, -1.4, 0.34, 1.35, 0.5, 0x5a9a48, 34, 0.6);
   vaso(g, -1.6, 1.92, 0.5, 0.13, 0x9a5136, "barro"); planta(g, -1.6, 2.0, 0.5, 0.34, 0x5b9a3c, 50, 0.8, "fina"); [-0.09, 0.09].forEach((d) => tubo(g, [[-1.6, 2.45, 0.5], [-1.6 + d * 0.4, 2.2, 0.5 + d * 0.5], [-1.6 + d, 1.98, 0.5 + d * 0.8]], 0.003, mat(0x8a7a50)));

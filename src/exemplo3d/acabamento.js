@@ -53,10 +53,10 @@ export function vestir(m) {
 export const marmoreNovo = (k, base, veio, forca) => uma("marm" + k, () => {
   const N = 1024, faixa = (d, w) => 1 - Math.abs(Math.sin(Math.PI * (d + w)));
   // veios em diagonal, quase retos, que somem e voltam ao longo da peça
-  const v1 = (x, y) => { const w = (fbm(x * 0.9 + 3, y * 0.9, 256, 3) - 0.5) * 0.9 + (fbm(x * 5, y * 5 + 9, 256, 3) - 0.5) * 0.09, m = lim((fbm(x * 1.3 + 11, y * 1.3, 256, 2) - 0.36) * 3.4), m2 = lim((fbm(x * 1.7, y * 1.7 + 31, 256, 2) - 0.45) * 4); return [faixa((x * 0.62 + y) * 0.62, w) * m, faixa((x * 1.1 + y * 0.8) * 1.05 + 0.3, w * 1.5) * m2]; };
+  const v1 = (x, y) => { const w = (fbm(x * 0.9 + 3, y * 0.9, 256, 3) - 0.5) * 0.9 + (fbm(x * 5, y * 5 + 9, 256, 3) - 0.5) * 0.09, m = lim((fbm(x * 1.3 + 11, y * 1.3, 256, 2) - 0.24) * 3.4), m2 = lim((fbm(x * 1.7, y * 1.7 + 31, 256, 2) - 0.34) * 4); return [faixa((x * 0.66 + y) * 1.05, w) * m, faixa((x * 0.8 + y * 1.05) * 2.1 + 0.3, w * 1.7) * m2]; };
   const f = (u, v) => {
     const a = Math.floor(u * 2), b = Math.floor(v * 2), fx = u * 2 - a, fy = v * 2 - b, bd = Math.min(fx, 1 - fx, fy, 1 - fy); if (bd < 0.0035) return [0.62, 0.61, 0.6];
-    const x = fx * 1.5 + a * 7.3 + b * 3.1, y = fy * 1.5 + b * 5.7 + a * 2.2, [r, r2] = v1(x, y), fino = Math.pow(lim((r - 0.93) / 0.07), 2) + 0.55 * Math.pow(lim((r2 - 0.95) / 0.05), 2), largo = Math.pow(lim((r - 0.45) / 0.55), 3), nuv = fbm(x * 2, y * 2, 256, 3);
+    const x = fx * 1.5 + a * 7.3 + b * 3.1, y = fy * 1.5 + b * 5.7 + a * 2.2, [r, r2] = v1(x, y), fino = Math.pow(lim((r - 0.93) / 0.07), 2) + 0.5 * Math.pow(lim((r2 - 0.93) / 0.07), 2), largo = Math.pow(lim((r - 0.4) / 0.6), 3), nuv = fbm(x * 2, y * 2, 256, 3);
     const t = lim(forca * (0.6 * fino + 0.3 * largo) + 0.05 * nuv); return base.map((c, i) => c * (1 - t) + veio[i] * t);
   };
   return new THREE.MeshStandardMaterial({ roughness: 0.16, map: campo(N, N, f, true), envMapIntensity: 1.2 });

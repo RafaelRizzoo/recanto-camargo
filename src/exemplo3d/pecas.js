@@ -38,18 +38,19 @@ export function torno(g, perfil, x, y, z, m, n = 32) { return malha(g, new THREE
 export function tubo(g, pts, r, m, seg = 0) { const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); return malha(g, new THREE.TubeGeometry(c, seg || pts.length * 7, r, 10), m); }
 
 // folhas: lâmina curva com nervura, hera de cinco pontas e folha redonda
-const lamina = (larg, curva, dobra) => { const N = 6, f = (u, v) => { const w = Math.pow(Math.sin(Math.PI * Math.pow(v * 0.97 + 0.03, 0.75)), 0.9) * larg, s = u * 2 - 1; return [-curva * v * v + Math.abs(s) * w * dobra, v - curva * 0.35 * v * v, s * w * 0.5]; }; return superficie(2, N, f); };
+const lamina = (larg, curva, dobra) => { const N = 9, f = (u, v) => { const w = Math.pow(Math.sin(Math.PI * Math.pow(v * 0.97 + 0.03, 0.75)), 0.9) * larg, s = u * 2 - 1; return [-curva * v * v + Math.abs(s) * w * dobra, v - curva * 0.35 * v * v, s * w * 0.5]; }; return superficie(larg > 0.2 ? 4 : 2, N, f); };
 const heraForma = () => { const s = new THREE.Shape(), P = [[0, 0], [0.22, -0.16], [0.5, 0.02], [0.3, 0.26], [0.42, 0.6], [0.16, 0.56], [0, 1], [-0.16, 0.56], [-0.42, 0.6], [-0.3, 0.26], [-0.5, 0.02], [-0.22, -0.16]]; P.forEach(([a, b], i) => (i ? s.lineTo(a, b) : s.moveTo(a, b))); const g = new THREE.ShapeGeometry(s), q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, -Math.abs(q.getX(i)) * 0.25 - q.getY(i) * q.getY(i) * 0.18); g.computeVertexNormals(); return g; };
-const FOLHA = { comum: lamina(0.26, 0.42, 0.25), fina: lamina(0.1, 0.5, 0.2), larga: lamina(0.42, 0.45, 0.22), redonda: lamina(0.7, 0.3, 0.15), hera: heraForma(), copa: superficie(1, 2, (u, v) => { const s = u * 2 - 1, w = v < 0.4 ? 0.1 + v : 0.5 - (v - 0.5) * 0.98; return [-0.3 * v * v, v, s * w * 0.62]; }) };
+const costela = () => { const s = new THREE.Shape(), b = [], n = 5; const w = (v) => 0.46 * Math.pow(Math.sin(Math.PI * Math.pow(v * 0.93 + 0.05, 0.72)), 0.8); for (let i = 0; i < n; i++) { const a = i / n, c = (i + 0.7) / n, d = (i + 0.86) / n; b.push([w(a) * 1, a - 0.02], [w((a + c) / 2) * 1.08, (a + c) / 2 + 0.03], [w(c) * 0.98, c + 0.03]); if (i < n - 1) b.push([0.09, d - 0.1]); } s.moveTo(0, 0.08); b.forEach(([x, y]) => s.lineTo(x, y)); s.lineTo(0, 1.02); [...b].reverse().forEach(([x, y]) => s.lineTo(-x, y)); s.closePath(); const g = new THREE.ShapeGeometry(s), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i); q.setXYZ(i, -0.34 * y * y + Math.abs(x) * 0.24, y, x); } g.computeVertexNormals(); return g; };
+const FOLHA = { costela: costela(), comum: lamina(0.26, 0.42, 0.25), fina: lamina(0.1, 0.5, 0.2), larga: lamina(0.3, 0.5, 0.3), redonda: lamina(0.7, 0.3, 0.15), hera: heraForma(), copa: superficie(1, 2, (u, v) => { const s = u * 2 - 1, w = v < 0.4 ? 0.1 + v : 0.5 - (v - 0.5) * 0.98; return [-0.3 * v * v, v, s * w * 0.62]; }) };
 const folhaMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.55 }), _c = new THREE.Color();
 function folhagem(g, geo, itens, cor) {
   const inst = new THREE.InstancedMesh(geo, folhaMat, itens.length);
   itens.forEach((o, i) => { o.updateMatrix(); inst.setMatrixAt(i, o.matrix); _c.set(cor).offsetHSL((rnd() - 0.5) * 0.035, (rnd() - 0.5) * 0.12, (rnd() - 0.5) * 0.13); inst.setColorAt(i, _c); });
   inst.castShadow = inst.receiveShadow = true; g.add(inst); return inst;
 }
-export function planta(g, x, y, z, r, cor, n = 46, cai = 0, tipo = "comum") {
+export function planta(g, x, y, z, r, cor, n = 46, cai = 0, tipo = "comum", ang = null) {
   const itens = []; for (let i = 0; i < n; i++) {
-    const o = new THREE.Object3D(), a = i * 2.39996 + rnd() * 0.5, inc = 0.12 + (0.25 + 0.75 * (i / n)) * (0.95 + cai) * (0.75 + rnd() * 0.5), l = r * (0.7 + rnd() * 0.45);
+    const o = new THREE.Object3D(), a = ang === null ? i * 2.39996 + rnd() * 0.5 : ang, inc = (ang === null ? 0.12 : 0.75) + (0.25 + 0.75 * (i / n)) * (0.95 + cai) * (0.75 + rnd() * 0.5), l = r * (0.7 + rnd() * 0.45);
     o.position.set(x + Math.cos(a) * r * 0.05, y, z - Math.sin(a) * r * 0.05); o.rotation.set((rnd() - 0.5) * 0.5, a, inc, "YXZ"); o.scale.set(l, l, l * (0.85 + rnd() * 0.3)); itens.push(o);
   }
   return folhagem(g, FOLHA[tipo], itens, cor);

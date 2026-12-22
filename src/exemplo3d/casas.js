@@ -132,6 +132,7 @@ function render(t) {
   if (R) {
     const c = final ? fim.camera(t - K) : passeio.camera(t), aberta = CASA === 2 && (u < 1.8 || final), nasRuas = c[2] > (CASA === 1 ? 11 : 8);
     if (retrato && aberta) { const k = u < 1.8 ? 1 - rampa(u, 0.8, 1.8) : 1; c[2] += 4 * k; c[3] += (0 - c[3]) * k; c[4] += 1.6 * k; c[0] *= 1 - 0.6 * k; }
+    if (retrato && CASA === 1 && (u < 1.6 || final)) { const k = final ? 1 : 1 - rampa(u, 0.5, 1.6); c[0] += 1.2 * k; c[2] += 1.6 * k; c[3] += 2.3 * k; c[4] += 0.5 * k; }
     camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]);
     const base = retrato ? 66 : camera.aspect < 1.25 ? 54 : 45, dentro = CASA === 1 ? (final ? 0 : rampa(u, 0.9, 2.2)) : final ? 0 : rampa(u, 2.6, 3.6) * (1 - rampa(u, 32.0, 32.7));
     camera.fov = base + (Math.max(base, retrato ? 78 : 64) - base) * dentro; camera.updateProjectionMatrix();
