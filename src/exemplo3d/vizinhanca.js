@@ -106,6 +106,11 @@ function carro(g, x, z, cor, rot = 0) {
     [-1, 1].forEach((k) => { bola(t, 1.88, 0.67, k * 0.58, 0.1, 0.075, 0.17, mat(0xe8eef2, { roughness: 0.05 })); bola(t, -1.93, 0.74, k * 0.62, 0.07, 0.12, 0.13, mat(0x9c1f1c, { roughness: 0.15 })); }); caixa(t, 0.03, 0.13, 0.42, 2.03, 0.42, 0, mat(0xd8dadb)); caixa(t, 0.05, 0.13, 0.9, 2.0, 0.55, 0, preto); caixa(t, 0.03, 0.13, 0.42, -2.03, 0.52, 0, mat(0xd8dadb)); caixa(t, 3.6, 0.1, 1.4, 0, 0.22, 0, preto);
   });
 }
+// serra recortada no horizonte, entre os ângulos a0 e a1, sumindo nas pontas
+export function serra(g, r, alt, a0, a1, sem, cor) {
+  const m = mat(cor, { tipo: "mata", side: THREE.DoubleSide });
+  malha(g, superficie(160, 5, (u, v) => { const a = a0 + u * (a1 - a0), s = a * 5, k = 0.62 + 0.24 * Math.sin(s * 0.8 + sem) + 0.1 * Math.sin(s * 1.9 + sem * 2) + 0.025 * Math.sin(s * 5.3 + sem), b = Math.min(1, u * 5, (1 - u) * 5), q = r * (1 - 0.24 * v); return [Math.cos(a) * q, -2 + Math.pow(1 - v, 1.25) * alt * k * b * (2 - b), Math.sin(a) * q]; }), m).castShadow = false;
+}
 const lixeiraRua = (g, x, z) => { const m = mat(0x4b5a50, { roughness: 0.6 }); [-0.3, 0.3].forEach((d) => cone(g, 0.02, 0.02, 1.0, x + d, 0.5, z, m)); caixa(g, 0.8, 0.02, 0.4, x, 0.78, z, m); for (let i = 0; i < 7; i++) [-0.2, 0.2].forEach((d) => caixa(g, 0.015, 0.34, 0.015, x - 0.39 + i * 0.13, 0.94, z + d, m)); bola(g, x - 0.1, 0.92, z, 0.2, 0.17, 0.16, mat(0x1c1c20, { roughness: 0.3 })); };
 
 // casa simples para a distância, com telhado, portas e janelas em todas as faces visíveis
@@ -146,8 +151,8 @@ export function bairro(a, b, casa, celular) {
   // lado oposto: só aparece quando a câmera já passou dele
   for (let x = -46, i = 0; x < 46; i++) { const w = 5.8 + ((i * 5) % 4) * 0.7; casaLonge(frente, x + w / 2, 11.3, w, 9, 1 + ((i * 2 + 1) % 3 === 0 ? 1 : 0), corCasa(i * 3 + 1), ["barro", "laje", "barro", "fibro"][i % 4], Math.PI); x += w + 0.15; }
   arvore(frente, -9.5, 10.2, 4.6, 0x55873a, ch); arvore(frente, 8.6, 10.2, 5, 0x4a7d36, ch, 0xd9a92e); carro(frente, -3.6, 7.9, 0xe4e4e0, 0); carro(frente, 12.5, 7.9, 0x3a3d42, 0); poste(frente, 3.4, 10.0, false); poste(frente, -26, 10.0, false); [7.9, 7.1].forEach((y) => [-0.65, 0.25, 0.65].forEach((d) => cabo(frente, [3.4, y + 0.2, 10 + d], [-26, y + 0.2, 10 + d], 0.7)));
-  [[-70, 95, 60, 13], [20, 120, 80, 17], [80, 80, 40, 11]].forEach(([x, z, r, h]) => bola(frente, x, -1, z, r, h, r * 0.4, mat(0x5f7f49, { tipo: "mata" })));
-  [[-95, -30, 45, 12], [100, -25, 50, 13], [-80, 40, 40, 10], [95, 45, 40, 10]].forEach(([x, z, r, h]) => { bola(g, x, -1, z, r * 0.5, h, r, mat(0x55753f, { tipo: "mata" })).castShadow = false; });
+  serra(frente, 175, 25, 0.02, 3.12, 2.2, 0x8fa3ab); serra(frente, 135, 15, -0.02, 3.16, 5.1, 0x6f8a68); { const c = malha(frente, new THREE.PlaneGeometry(300, 150), mat(0x77806a, { tipo: "mata" }), 0, -0.35, 86); c.rotation.x = -Math.PI / 2; c.castShadow = false; }
+  serra(g, 150, 17, -0.75, 0.7, 0.7, 0x6f8a68); serra(g, 150, 16, 2.45, 3.9, 4.2, 0x6f8a68);
   frente.children.forEach((m) => { m.castShadow = false; });
   return { g, frente };
 }
