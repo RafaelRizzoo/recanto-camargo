@@ -17,6 +17,10 @@ const VID = [uma("v0", () => new THREE.MeshStandardMaterial({ map: pintaVidro(fa
 const lampada = uma("lp", () => new THREE.MeshStandardMaterial({ color: 0xf2efe6, emissive: 0xffd9a0, emissiveIntensity: 0, roughness: 0.4, map: textura(4, 4, (c) => { c.fillStyle = "#fff"; c.fillRect(0, 0, 4, 4); }) }));
 export const noiteNaRua = (k) => { VID[2]().emissiveIntensity = 1.5 * k; lampada().emissiveIntensity = 5 * k; };
 
+// desgaste de parede externa: respingo de chuva embaixo e escorrido leve em cima
+const desgaste = uma("dg", () => { const map = textura(1024, 512, (c, w, h) => { c.clearRect(0, 0, w, h); for (let x = 0; x < w; x += 3) { const a = 60 + 34 * Math.sin(x * 0.021) + 22 * Math.sin(x * 0.067) + rnd() * 26, q = c.createLinearGradient(0, h, 0, h - a); q.addColorStop(0, "rgba(70,60,48,.42)"); q.addColorStop(1, "rgba(70,60,48,0)"); c.fillStyle = q; c.fillRect(x, h - a, 3, a); } for (let i = 0; i < 70; i++) { const x = rnd() * w, l = 40 + rnd() * 170, q = c.createLinearGradient(0, 0, 0, l); q.addColorStop(0, "rgba(62,56,48," + (0.1 + rnd() * 0.16) + ")"); q.addColorStop(1, "rgba(62,56,48,0)"); c.fillStyle = q; c.fillRect(x, 0, 3 + rnd() * 12, l); } }); return new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); });
+const gasta = (g, w, h, y, z) => { const p = malha(g, new THREE.PlaneGeometry(w, h), desgaste(), 0, y, z); p.castShadow = false; };
+const moldura = (g, x, y, w, h, z, m) => { [-1, 1].forEach((k) => { caixa(g, 0.1, h + 0.28, 0.05, x + k * (w / 2 + 0.1), y, z + 0.01, m); }); caixa(g, w + 0.36, 0.12, 0.07, x, y + h / 2 + 0.11, z + 0.015, m); };
 function janela(g, x, y, w, h, z, tipo, m = branco(), grade = false) {
   const p = malha(g, new THREE.PlaneGeometry(w, h), VID[tipo](), x, y, z + 0.006); p.castShadow = false;
   esquadria(g, x - w / 2 - 0.03, y - h / 2 - 0.03, x + w / 2 + 0.03, y + h / 2 + 0.03, z + 0.01, m); caixa(g, w + 0.24, 0.05, 0.16, x, y - h / 2 - 0.06, z + 0.04, concreto());
@@ -42,16 +46,16 @@ const parabolica = (g, x, y, z) => { const d = malha(g, new THREE.SphereGeometry
 // uma casa de frente para +z, com a fachada em z = 0 e centrada em x
 function casaRua(g, o) {
   const { w, p = 9, n = 1, cor, barra = 0x8d857c, telha = "barro", frente = "porta", sacada, acende = 0, fer = branco(), ond = true } = o, H = n * 2.85 + 0.2, m = mat(cor), b = mat(barra), z0 = o.recuo ? -o.recuo : 0;
-  const c = new THREE.Group(); caixa(c, w, H, p, 0, H / 2, -p / 2, m); caixa(c, w + 0.03, 0.55, 0.03, 0, 0.275, 0.005, b); const luzes = (i) => (i % 3 === acende ? 2 : i % 2);
+  const c = new THREE.Group(); caixa(c, w, H, p, 0, H / 2, -p / 2, m); caixa(c, w + 0.03, 0.55, 0.03, 0, 0.275, 0.005, b); gasta(c, w, H, H / 2, 0.003); gasta(c, w, 0.55, 0.275, 0.022); if (telha !== "laje") { caixa(c, w + 0.02, 0.09, 0.12, 0, H - 0.12, 0.04, b); caixa(c, w + 0.02, 0.05, 0.07, 0, H - 0.2, 0.02, b); } const luzes = (i) => (i % 3 === acende ? 2 : i % 2);
   const jan = Math.max(1, Math.floor(w / 3.1));
   for (let a = 0; a < n; a++) {
     const y = a * 2.85 + 1.62;
     if (a === 0 && !o.recuo) {
       if (frente === "loja") { enrolar(c, -w * 0.17, 0.03, w * 0.5, 2.6, o.enr || 0x8f9296); portaCasa(c, w * 0.32, 0, o.porta || 0x6b4a35); }
       else if (frente === "garagem") { portao(c, -w * 0.2, 0.05, w * 0.44, 2.45, o.ferro || 0x3b3d42); caixa(c, w * 0.46, 2.5, 0.02, -w * 0.2, 1.25, 0.005, grafite()); janela(c, w * 0.27, y, 1.2, 1.1, 0, luzes(1), fer, true); }
-      else { portaCasa(c, -w * 0.08, 0, o.porta || 0x5a3a2a); janela(c, -w * 0.33, y, 1.1, 1.1, 0, luzes(0), fer, true); janela(c, w * 0.26, y, 1.3, 1.1, 0, luzes(2), fer, true); }
-    } else for (let i = 0; i < jan; i++) { const x = (i - (jan - 1) / 2) * (w / jan); if (a === 0 && i === 0 && o.recuo) portaCasa(c, x, 0, o.porta || 0x5a3a2a); else janela(c, x, y, 1.35, 1.15, 0, luzes(i + a), fer); }
-    if (a) { caixa(c, w + 0.04, 0.12, 0.05, 0, a * 2.85 + 0.1, 0.01, b); if (sacada) { caixa(c, w * 0.62, 0.12, 0.95, 0, a * 2.85 + 0.1, 0.47, m); const k = w * 0.62, yy = a * 2.85 + 0.16; caixa(c, k, 0.05, 0.05, 0, yy + 0.98, 0.9, fer); const q = Math.round(k / 0.15); for (let i = 0; i <= q; i++) caixa(c, 0.02, 0.96, 0.02, -k / 2 + (k * i) / q, yy + 0.48, 0.9, fer); [-1, 1].forEach((s) => { caixa(c, 0.05, 0.05, 0.9, (s * k) / 2, yy + 0.98, 0.46, fer); for (let i = 1; i < 6; i++) caixa(c, 0.02, 0.96, 0.02, (s * k) / 2, yy + 0.48, i * 0.15, fer); }); } }
+      else { portaCasa(c, -w * 0.08, 0, o.porta || 0x5a3a2a); janela(c, -w * 0.33, y, 1.1, 1.1, 0, luzes(0), fer, true); janela(c, w * 0.26, y, 1.3, 1.1, 0, luzes(2), fer, true); moldura(c, -w * 0.33, y, 1.1, 1.1, 0, b); moldura(c, w * 0.26, y, 1.3, 1.1, 0, b); }
+    } else for (let i = 0; i < jan; i++) { const x = (i - (jan - 1) / 2) * (w / jan); if (a === 0 && i === 0 && o.recuo) portaCasa(c, x, 0, o.porta || 0x5a3a2a); else { janela(c, x, y, 1.35, 1.15, 0, luzes(i + a), fer); moldura(c, x, y, 1.35, 1.15, 0, b); } }
+    if (a) { caixa(c, w + 0.04, 0.12, 0.05, 0, a * 2.85 + 0.1, 0.01, b); if (sacada) { caixa(c, w * 0.62, 0.12, 0.95, 0, a * 2.85 + 0.1, 0.47, m); const k = w * 0.62, yy = a * 2.85 + 0.16; caixa(c, k, 0.05, 0.05, 0, yy + 0.98, 0.9, fer); [[-0.38, 0x4c8a3a, "comum"], [0.36, 0x6f9a45, "fina"]].forEach(([d, co, tp]) => { vaso(c, k * d, yy + 0.13, 0.6, 0.17, 0xa5573a, "barro"); planta(c, k * d, yy + 0.24, 0.6, 0.44, co, 34, 0.5, tp); }); const q = Math.round(k / 0.15); for (let i = 0; i <= q; i++) caixa(c, 0.02, 0.96, 0.02, -k / 2 + (k * i) / q, yy + 0.48, 0.9, fer); [-1, 1].forEach((s) => { caixa(c, 0.05, 0.05, 0.9, (s * k) / 2, yy + 0.98, 0.46, fer); for (let i = 1; i < 6; i++) caixa(c, 0.02, 0.96, 0.02, (s * k) / 2, yy + 0.48, i * 0.15, fer); }); } }
   }
   if (telha === "laje") { [[w, 0.14, 0, -0.07], [w, 0.14, 0, -p + 0.07]].forEach(([a, d, x, z]) => caixa(c, a, 0.75, d, x, H + 0.37, z, m)); [-1, 1].forEach((s) => caixa(c, 0.14, 0.75, p, s * (w / 2 - 0.07), H + 0.37, -p / 2, m)); caixa(c, w + 0.1, 0.07, 0.24, 0, H + 0.78, -0.07, concreto()); caixaDagua(c, w * 0.2, H, -p * 0.55); antena(c, -w * 0.25, H, -p * 0.4); }
   else { const alt = p * (telha === "barro" ? 0.2 : 0.11); telhado(c, w, p, H, alt, telha, 0.5, ond); oitao(c, w, p, H, alt, m); if (telha === "barro") { const k = cone(c, 0.11, 0.11, w + 0.5, 0, H + alt + 0.03, -p / 2, cobre.barro()); k.rotation.z = Math.PI / 2; } if (rnd() > 0.45) parabolica(c, w * 0.28, H + alt * 0.4, -1.4); }
@@ -73,6 +77,7 @@ function sobradoAntigo(g, w) {
   caixa(g, w, 2.95, p, 0, 1.475, -p / 2 - 0.9, creme); caixa(g, w, 2.75, p, 0, 4.45, -p / 2 - 0.9, cinza); caixa(g, w + 0.03, 0.5, 0.03, 0, 0.25, -0.895, mat(0x9b8a6d));
   caixa(g, w, 0.2, 1.25, 0, 3.02, -0.35, marca); caixa(g, w, 0.1, 0.04, 0, 2.9, 0.27, marca); [-w / 2 + 0.2, w / 2 - 0.2].forEach((x) => { const e = caixa(g, 0.16, 0.16, 0.95, x, 2.72, -0.55, creme); e.rotation.x = -0.5; });
   janela(g, -0.2, 4.6, 1.7, 1.2, -0.9, 1); janela(g, w * 0.34, 4.6, 0.9, 1.2, -0.9, 2); portaCasa(g, -w * 0.12, -0.9, 0x4b2f25); janela(g, -w * 0.34, 1.6, 1.1, 1.1, -0.9, 1, mat(marrom), true); janela(g, w * 0.24, 1.6, 1.2, 1.1, -0.9, 0, mat(marrom), true);
+  gasta(g, w, 2.9, 1.48, -0.897); gasta(g, w, 2.7, 4.48, -0.897); gasta(g, w, 0.5, 0.25, -0.876);
   grupo(g, 0, 0, -0.9, 0, (t) => { telhado(t, w, p, 5.85, 1.0, "velha", 1.25); }); oitaoRecuado(g, w, p, 5.85, 1.0, cinza, -0.9);
   // grade marrom com barras cruzadas na divisa com a calçada
   const f = mat(marrom, { roughness: 0.6 }), n = 5; caixa(g, w - 0.1, 0.05, 0.05, 0, 1.35, 0.1, f); caixa(g, w - 0.1, 0.05, 0.05, 0, 0.14, 0.1, f); for (let i = 0; i <= n; i++) caixa(g, 0.05, 1.4, 0.05, -w / 2 + 0.05 + ((w - 0.1) * i) / n, 0.7, 0.1, f);
@@ -137,7 +142,9 @@ export function bairro(a, b, casa, celular) {
   caixa(g, 130, 0.16, 2.0, 0, -0.08, 1.0, piso); caixa(g, 130, 0.2, 0.14, 0, -0.1, 2.07, guia); caixa(g, 130, 0.02, 0.32, 0, -0.145, 2.3, guia);
   caixa(frente, 130, 0.16, 2.0, 0, -0.08, 10.2, piso); caixa(frente, 130, 0.2, 0.14, 0, -0.1, 9.13, guia); caixa(frente, 130, 0.02, 0.32, 0, -0.145, 8.9, guia);
   const paver = tijolos(["#8a8780", "#959189", "#7d7a74", "#9d998f", "#85827c"], "#5f5c56", { nx: 8, ny: 16, gx: 0.05, gy: 0.06, relevo: 0.012 }); [paver.map, paver.bumpMap].forEach((t) => t.repeat.set(65, 17)); const rua = malha(g, new THREE.PlaneGeometry(130, 34), paver, 0, -0.15, 18); rua.rotation.x = -Math.PI / 2; rua.castShadow = false;
-  const chao = malha(g, new THREE.PlaneGeometry(130, 60), mat(0x7d7f6c, { tipo: "mata" }), 0, -0.3, -29); chao.rotation.x = -Math.PI / 2; chao.castShadow = false; torno(g, [[0, 0], [0.34, 0], [0.36, 0.01], [0.3, 0.014], [0, 0.014]], a + 0.4, -0.148, 5.0, grafite(), 28); caixa(g, 0.7, 0.02, 0.3, b + 1.5, -0.14, 2.32, grafite());
+  const chao = malha(g, new THREE.PlaneGeometry(130, 60), mat(0x7d7f6c, { tipo: "mata" }), 0, -0.3, -29); chao.rotation.x = -Math.PI / 2; chao.castShadow = false; torno(g, [[0, 0], [0.34, 0], [0.36, 0.01], [0.3, 0.014], [0, 0.014]], a + 0.4, -0.148, 5.0, mat(0x55534f, { roughness: 0.8, metalness: 0.3, tipo: "cimento" }), 28);
+  // matinho nas juntas do meio-fio e no pé dos muros, longe da nossa entrada
+  for (let i = 0; i < (celular ? 26 : 54); i++) { const x = a - 20 + rnd() * (b - a + 40), junto = i % 3 === 0; if (junto && x > a - 0.3 && x < b + 0.3) continue; planta(g, x, junto ? 0 : -0.15, junto ? 0.05 : 2.16, 0.07 + rnd() * 0.08, i % 2 ? 0x6d8a3f : 0x557a35, 9, 0.2, "fina"); } caixa(g, 0.7, 0.02, 0.3, b + 1.5, -0.14, 2.32, grafite());
 
   // postes e fios: a rede atravessa a rua longe da fachada, para não cortar a vista da casa
   const px = a - 12.6, py = a - 36; poste(g, px, 1.55); poste(g, py, 1.55, false); poste(g, b + 21, 1.55); poste(g, b + 50, 1.55, false);
