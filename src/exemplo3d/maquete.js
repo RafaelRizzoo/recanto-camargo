@@ -3,12 +3,13 @@
 import * as THREE from "three";
 import { mat, caixa, parede, textura, planta, vaso, vidro, luzDentro, cortina, esquadria, bloco, juntar, tubo, torno, cone, bola, hera, grupo, acesa } from "./pecas.js";
 import { tijolos } from "./acabamento.js";
-import { M as MT } from "./moveis.js";
+import * as V from "./moveis.js";
 import { interiorRecanto2, LUZES_1 } from "./interior2.js";
 import { interiorRecanto1, gourmetRecanto1, marmore, LUZES_R1 } from "./interior1.js";
 import { segundoAndar, terceiroAndar, vista, LUZES_23 } from "./andares.js";
 import { bairro, noiteNaRua } from "./vizinhanca.js";
 
+const MT = V.M;
 export const MEDIDAS = {
   r2: { largura: 5.3, altura: 10.35, recuo: 1.35, piso1: 3.4, topo1: 5.9, piso2: 6.5, topo2: 8.9 },
   r1: { largura: 3.6, altura: 3.2, fundo: 3.4 },
@@ -100,18 +101,26 @@ export function recanto2(celular) {
   return { grupo: g, andar, vista: longe, bairro: viz, iluminar, abrir: (k) => { porta.rotation.y = -1.5 * k; }, noite: (k) => { luzes.slice(1).forEach((l) => { l.intensity = 5 + 6 * k; }); noiteNaRua(k); } };
 }
 
+// capacho bege com o desenho de labirinto marrom
+function tapeteLabirinto(g, x, z) {
+  V.tapete(g, x, z, 0.95, 0.58, 0, textura(760, 464, (c, w, h) => {
+    c.fillStyle = "#b9a67e"; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) for (let k = 0; k < w; k += 8) { c.fillStyle = (k + y) / 8 % 2 ? "rgba(70,45,25,.34)" : "rgba(255,248,220,.16)"; c.beginPath(); c.ellipse(k + 4, y + 4, 3.4, 2.6, 0.5, 0, 7); c.fill(); }
+    c.strokeStyle = "#3d241c"; c.lineWidth = 17; const l = (...p) => { c.beginPath(); p.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke(); };
+    l([60, 120], [60, 50], [210, 50]); l([120, 200], [120, 110], [270, 110], [270, 190]); l([40, 270], [190, 270], [190, 170]); l([60, 420], [60, 340], [150, 340]); l([130, 410], [250, 410], [250, 270], [340, 270]); l([330, 40], [330, 190], [430, 190]); l([400, 40], [500, 40], [500, 130]); l([330, 420], [330, 340], [470, 340], [470, 250]); l([410, 420], [560, 420]); l([570, 60], [700, 60], [700, 170]); l([560, 200], [640, 200], [640, 120]); l([540, 350], [540, 270], [700, 270]); l([620, 420], [620, 340], [710, 340], [710, 420]); c.lineWidth = 12; c.strokeRect(6, 6, w - 12, h - 12);
+  }), { borda: 0x35211a });
+}
 export function recanto1(celular) {
   // a entrada fica 20 cm para a direita: a sala avança para a esquerda, sob a escada
   const casa = new THREE.Group(), g = new THREE.Group(); g.position.x = 0.2; casa.add(g);
   const M = MEDIDAS.r1, L = M.largura / 2, H = M.altura, F = M.fundo;
-  const areia = mat(0xcbb084, { roughness: 1, tipo: "areia" }), claro = mat(0xefedea), escuro = mat(0x2a1713, { roughness: 0.24, tipo: "madeira" });
+  const areia = mat(0xc2a67c, { roughness: 0.75, tipo: "parede" }), rodape = mat(0xe4e4e2, { roughness: 0.2 }), claro = mat(0xefedea), escuro = mat(0x24130f, { roughness: 0.14, tipo: "verniz", envMapIntensity: 1.8 });
   const pt = [0.72, 0, 1.66, 2.15], jn = [-1.6, 1.08, -0.1, 2.13];
   parede(g, -L, 0, L, H, 0, 0.16, [pt, jn], areia);
   caixa(g, 0.12, H, F, -L - 0.06, H / 2, F / 2, claro); caixa(g, 0.12, H, F, L + 0.06, H / 2, F / 2, claro);
   caixa(g, M.largura + 0.24, 0.12, F, 0, H + 0.06, F / 2, claro);
 
   bloco(g, -L, L, -0.1, 0, F, -0.16, marmore(), [1.5, 1.5]);
-  caixa(g, 2.45, 0.1, 0.02, -0.55, 0.05, 0.01, claro); caixa(g, 0.02, 0.1, F, -L + 0.01, 0.05, F / 2, claro); caixa(g, 0.02, 0.1, F, L - 0.01, 0.05, F / 2, claro);
+  caixa(g, 2.45, 0.1, 0.02, -0.55, 0.05, 0.01, rodape); caixa(g, 0.02, 0.1, F, -L + 0.01, 0.05, F / 2, rodape); caixa(g, 0.02, 0.1, F, L - 0.01, 0.05, F / 2, rodape);
 
   const branco = mat(0xf7f7f5, { roughness: 0.4 });
   esquadria(g, ...jn, -0.05, branco); caixa(g, 1.6, 0.04, 0.2, -0.85, 1.06, 0, mat(0xd8d2c8));
@@ -125,24 +134,26 @@ export function recanto1(celular) {
   caixa(porta, 0.035, 0.2, 0.03, -0.83, 1.05, 0.035, metal); tubo(porta, [[-0.83, 1.08, 0.04], [-0.83, 1.08, 0.085], [-0.71, 1.08, 0.09]], 0.009, metal);
   caixa(porta, 0.22, 0.27, 0.012, -0.45, 1.8, 0.03, mat(0x35313a)); { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.26), new THREE.MeshStandardMaterial({ roughness: 0.7, map: textura(210, 260, (c) => { c.fillStyle = "#322d38"; c.fillRect(0, 0, 210, 260); c.textAlign = "center"; c.font = "italic 30px Georgia"; [["Ao entrar,", "#e8d44a", 50], ["Deus abençoe.", "#e07ab8", 88], ["Ao sair,", "#f08a3a", 160], ["Deus acompanhe.", "#e0503a", 198]].forEach(([a, b, y]) => { c.fillStyle = b; c.fillText(a, 105, y, 196); }); }) })); p.position.set(-0.45, 1.8, 0.0365); porta.add(p); } g.add(porta);
 
-  const num = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.26), new THREE.MeshBasicMaterial({ transparent: true, map: textura(256, 196, (c) => { c.font = "italic bold 170px Georgia"; c.textAlign = "center"; c.fillStyle = "rgba(70,40,10,.55)"; c.fillText("76", 133, 157); c.fillStyle = "#ffd348"; c.fillText("76", 128, 150); }) }));
+  const num = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.26), new THREE.MeshBasicMaterial({ transparent: true, map: textura(256, 196, (c) => { c.font = "italic bold 165px Georgia"; c.textAlign = "center"; c.fillStyle = "rgba(70,40,10,.55)"; c.fillText("76", 133, 157); c.fillStyle = "#f0cb52"; c.fillText("76", 128, 150); }) }));
   num.position.set(0.36, 2.2, 0.02); g.add(num);
 
   // banco, tapete, plantas, treliças e luminária que aparecem na foto
   const mad = mat(0x3a211a, { roughness: 0.35, tipo: "madeira" });
-  grupo(g, -0.85, 0, 0.42, 0, (t) => { for (let i = 0; i < 4; i++) caixa(t, 1.16, 0.032, 0.078, 0, 0.5, -0.128 + i * 0.085, mad); caixa(t, 1.02, 0.05, 0.03, 0, 0.455, 0.12, mad); caixa(t, 1.02, 0.05, 0.03, 0, 0.455, -0.12, mad); [-1, 1].forEach((a) => [-1, 1].forEach((b) => { const p = caixa(t, 0.055, 0.49, 0.055, a * 0.47, 0.243, b * 0.12, mad); p.rotation.z = a * 0.05; })); caixa(t, 0.96, 0.035, 0.035, 0, 0.15, 0, mad); [-1, 1].forEach((k) => caixa(t, 0.035, 0.035, 0.24, k * 0.49, 0.15, 0, mad)); });
-  caixa(g, 0.95, 0.015, 0.58, 1.18, 0.01, 0.5, new THREE.MeshStandardMaterial({ roughness: 1, map: textura(128, 96, (c) => { c.fillStyle = "#b9a57c"; c.fillRect(0, 0, 128, 96); c.strokeStyle = "#40281f"; c.lineWidth = 5; [8, 40, 72].forEach((x) => { c.strokeRect(x, 14, 38, 30); c.strokeRect(x + 12, 50, 38, 30); }); }) }));
-  vaso(g, -1.4, 0.21, 1.35, 0.22, 0x33251f, "barro"); planta(g, -1.4, 0.34, 1.35, 0.78, 0x3f8138, 54, 0.35, "larga"); planta(g, -1.4, 0.34, 1.35, 0.5, 0x5a9a48, 34, 0.6);
+  grupo(g, -0.85, 0, 0.42, 0, (t) => { [-0.073, 0.073].forEach((z) => V.macio(t, 1.16, 0.05, 0.142, 0, 0.5, z, mad, 0.008)); [-1, 1].forEach((a) => { [-1, 1].forEach((b) => { const p = caixa(t, 0.06, 0.48, 0.06, a * 0.455, 0.238, b * 0.115, mad); p.rotation.z = a * 0.09; p.rotation.x = -b * 0.06; }); caixa(t, 0.045, 0.045, 0.3, a * 0.475, 0.15, 0, mad); }); [-0.125, 0.125].forEach((z) => caixa(t, 1.06, 0.045, 0.035, 0, 0.15, z, mad)); });
+  tapeteLabirinto(g, 1.18, 0.5);
+  vaso(g, -1.42, 0.2, 1.35, 0.19, 0x1f1917, "trancado"); { const p = torno(g, [[0, 0], [0.2, 0], [0.22, 0.02], [0.2, 0.025], [0, 0.012]], -1.42, 0.002, 1.35, mat(0x1a1615, { roughness: 0.5 })); p.castShadow = false; } planta(g, -1.42, 0.32, 1.35, 0.56, 0x3a6f2e, 74, 0.45, "larga"); planta(g, -1.42, 0.36, 1.35, 0.42, 0x4f8538, 60, 0.1, "comum");
+  // quadro do relógio de luz na parede da esquerda
+  V.macio(g, 0.03, 0.46, 0.36, -L + 0.016, 1.42, 2.0, mat(0x2b2f2c, { roughness: 0.5 }), 0.006); caixa(g, 0.006, 0.36, 0.27, -L + 0.034, 1.43, 2.0, mat(0x59656b, { roughness: 0.08, metalness: 0.3 })); caixa(g, 0.008, 0.1, 0.12, -L + 0.036, 1.48, 2.0, mat(0xd9dcd8, { roughness: 0.4 }));
   vaso(g, -1.6, 1.92, 0.5, 0.13, 0x9a5136, "barro"); planta(g, -1.6, 2.0, 0.5, 0.34, 0x5b9a3c, 50, 0.8, "fina"); [-0.09, 0.09].forEach((d) => tubo(g, [[-1.6, 2.45, 0.5], [-1.6 + d * 0.4, 2.2, 0.5 + d * 0.5], [-1.6 + d, 1.98, 0.5 + d * 0.8]], 0.003, mat(0x8a7a50)));
   const verm = mat(0x7c2b20, { roughness: 0.6, tipo: "madeira" });
   const trelica = (x, y, z, flor, lado) => {
     for (let i = 0; i < 6; i++) caixa(g, 0.022, 0.07, 0.55, x, y + i * 0.12, z, verm);
     caixa(g, 0.03, 0.72, 0.05, x, y + 0.3, z - 0.18, verm); caixa(g, 0.03, 0.72, 0.05, x, y + 0.3, z + 0.18, verm);
     for (let i = 0; i < 3; i++) caixa(g, 0.016, 0.045, 0.5, x + lado * 0.19, y - 0.005 + i * 0.055, z, verm); caixa(g, 0.18, 0.016, 0.48, x + lado * 0.1, y - 0.03, z, verm); [-0.24, 0.24].forEach((d) => caixa(g, 0.18, 0.15, 0.016, x + lado * 0.1, y + 0.05, z + d, verm));
-    [-0.15, 0, 0.15].forEach((d) => { vaso(g, x + lado * 0.1, y + 0.06, z + d, 0.062, 0xb5603a, "barro"); planta(g, x + lado * 0.1, y + 0.1, z + d, 0.2, 0x4c8a3c, 22, 0.5); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.03 + (i % 3) * 0.03; planta(g, x + lado * 0.1 + Math.cos(a) * r, y + 0.2 + (i % 4) * 0.022, z + d + Math.sin(a) * r, 0.034, flor, 6, 0.5, "redonda"); } });
+    [-0.15, 0, 0.15].forEach((d) => { vaso(g, x + lado * 0.1, y + 0.06, z + d, 0.062, 0xb5603a, "barro"); planta(g, x + lado * 0.1, y + 0.1, z + d, 0.13, 0x4c8a3c, 26, 0.5); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.02 + (i % 3) * 0.028; planta(g, x + lado * 0.1 + Math.cos(a) * r, y + 0.17 + (i % 4) * 0.018, z + d + Math.sin(a) * r, 0.036, i % 3 ? flor : flor, 16, 0.6, "comum"); } });
   };
   trelica(L - 0.03, 2.05, 1.15, 0x9a4fae, -1); trelica(L - 0.03, 1.4, 0.55, 0xd8c94a, -1); trelica(-L + 0.03, 1.75, 2.0, 0x6d62a8, 1);
-  { const p = [[-0.45, 2.83, 1.3], [-0.61, 2.41, 1.3], [-0.45, 2.41, 1.46], [-0.29, 2.41, 1.3], [-0.45, 2.41, 1.14]], ar = MT.ferro(); [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4], [4, 1]].forEach(([a, b]) => { tubo(g, [p[a], p[b]], 0.005, ar, 2).castShadow = false; }); cone(g, 0.004, 0.004, 0.37, -0.45, 3.01, 1.3, ar).castShadow = false; torno(g, [[0, 0], [0.05, 0.002], [0.05, 0.02], [0, 0.022]], -0.45, 3.178, 1.3, ar).castShadow = false; torno(g, [[0, 0], [0.02, 0], [0.02, 0.05], [0.006, 0.06]], -0.45, 2.66, 1.3, ar).castShadow = false; bola(g, -0.45, 2.61, 1.3, 0.042, 0.054, 0.042, acesa(0xffe6bd, 3)).castShadow = false; }
+  { const p = [[-0.45, 2.83, 1.3], [-0.61, 2.41, 1.3], [-0.45, 2.41, 1.46], [-0.29, 2.41, 1.3], [-0.45, 2.41, 1.14]], ar = MT.ferro(); [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4], [4, 1]].forEach(([a, b]) => { tubo(g, [p[a], p[b]], 0.009, ar, 2).castShadow = false; }); cone(g, 0.004, 0.004, 0.37, -0.45, 3.01, 1.3, ar).castShadow = false; torno(g, [[0, 0], [0.05, 0.002], [0.05, 0.02], [0, 0.022]], -0.45, 3.178, 1.3, ar).castShadow = false; torno(g, [[0, 0], [0.02, 0], [0.02, 0.05], [0.006, 0.06]], -0.45, 2.66, 1.3, ar).castShadow = false; bola(g, -0.45, 2.61, 1.3, 0.042, 0.054, 0.042, acesa(0xffe6bd, 3)).castShadow = false; }
 
   juntar(g);
   const dentro = [interiorRecanto1, gourmetRecanto1].map((f) => { const p = new THREE.Group(); f(p); juntar(p); casa.add(p); return p; });
