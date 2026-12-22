@@ -13,7 +13,7 @@ export const Z1 = { sala: -2.86, quarto1: -6.82, banheiro: -8.36, quarto2: -11.4
 const ZS = Z1.sala, ZQ = Z1.quarto1, ZB = Z1.banheiro, ZC = Z1.quarto2, ZK = Z1.cozinha, ZF = Z1.gourmet, ZT = ZK - 1.56; // ZT: onde acaba o telhado da área gourmet
 const JX = -0.75, P1 = [-4.2, -4.98], PB = [ZQ - 0.13, ZQ - 0.78], P2 = [ZB - 0.29, ZB - 1.04]; // divisa do jardim e portas do corredor
 
-export const marmore = () => marmoreNovo("piso", [0.945, 0.94, 0.93], [0.5, 0.5, 0.53], 0.62);
+export const marmore = () => marmoreNovo("piso", [0.945, 0.94, 0.93], [0.46, 0.46, 0.5], 0.85);
 const letras = (linhas, tam) => (c, w, h) => { c.fillStyle = "#17171a"; c.font = `italic ${tam}px "Segoe Script","Brush Script MT",cursive`; linhas.forEach(([t, x, y]) => c.fillText(t, x * w, y * h)); };
 const ouAl = () => mat(0xbfc2c5, { metalness: 0.7, roughness: 0.42 });
 
@@ -25,6 +25,8 @@ export function interiorRecanto1(g) {
   bloco(g, E, D, -0.1, 0, -0.16, ZK - 0.16, marm, PM);
   bloco(g, E, D, T, T + 0.12, -0.16, ZQ, teto); bloco(g, JX, D, T, T + 0.12, ZQ, ZB, teto); bloco(g, E, D, T, T + 0.12, ZB, ZK, teto);
   bloco(g, D, D + 0.02, 0, T, 0, ZK, branco); bloco(g, E - 0.02, E, 0, T, 0, ZS, branco); bloco(g, E - 0.02, E, 0, T, ZS, ZQ, areia); bloco(g, E - 0.02, E, 0, 4.2, ZQ, ZB, branco); bloco(g, E - 0.02, E, 0, T, ZB, ZC, areia); bloco(g, E - 0.02, E, 0, T, ZC, ZK, branco);
+  // casca grossa por fora: impede que a luz passe pelas quinas
+  bloco(g, E - 0.3, E - 0.02, -0.1, 4.2, 0, ZK, branco); bloco(g, D + 0.02, D + 0.3, -0.1, 3.5, -0.17, ZK, branco); bloco(g, E - 0.3, D + 0.3, T + 0.12, T + 0.3, -0.17, ZQ, teto); bloco(g, JX, D + 0.3, T + 0.12, T + 0.3, ZQ, ZB, teto); bloco(g, E - 0.3, D + 0.3, T + 0.12, T + 0.3, ZB, ZK, teto);
   parede(g, E, 0, D, T, -0.165, 0.01, [[0.92, 0, 1.86, 2.15], [-1.4, 1.08, 0.1, 2.13]], branco);
   // paredes entre os cômodos: branco do lado da sala e da cozinha, areia nos quartos
   bloco(g, E, CX + 0.1, 0, T, ZS, ZS - 0.09, branco); bloco(g, E, CX, 0, T, ZS - 0.09, ZS - 0.1, areia);
@@ -110,9 +112,9 @@ export function interiorRecanto1(g) {
 
   // JARDIM DE INVERNO: treliça de madeira com hera e vasos, e a palmeira
   const zj = ZQ - 0.8, rip = mat(0x5a3b2d, { roughness: 0.9, tipo: "madeira" }); for (let i = 0; i < 15; i++) { const r = caixa(g, 0.022, 0.08, 1.1, E + 0.062 + rnd() * 0.004, 1.62 + i * 0.106, zj, rip); r.rotation.x = (rnd() - 0.5) * 0.008; } [-0.42, 0, 0.42].forEach((d) => caixa(g, 0.035, 1.6, 0.05, E + 0.028, 2.36, zj + d, rip));
-  for (let k = 0; k < 13; k++) hera(g, E + 0.085, 3.12 - (k % 3) * 0.12, zj + 0.5 - k * 0.082, 1.0 + ((k * 5) % 7) * 0.17, 1, 0, k % 2 ? 0x4f9a45 : 0x6cae5c, 0.066, 0.85);
+  for (let k = 0; k < 13; k++) hera(g, E + 0.085, 3.12 - (k % 3) * 0.12, zj + 0.5 - k * 0.082, 1.0 + ((k * 5) % 7) * 0.17, 1, 0, k % 2 ? 0x4f9a45 : 0x6cae5c, 0.058, 0.85);
   [[2.34, 0.3], [2.2, -0.04], [2.06, -0.38]].forEach(([y, d]) => { vaso(g, E + 0.17, y, zj + d, 0.085, 0x1c1c1f); planta(g, E + 0.17, y + 0.04, zj + d, 0.19, 0x3f9a3a, 54, 0.4); });
-  vaso(g, -1.86, 0.21, ZQ - 0.34, 0.2, 0x2a211d, "barro"); rafia(g, -1.86, 0.3, ZQ - 0.34, 1.25, 8); vaso(g, -0.98, 0.12, ZQ - 0.28, 0.12, 0xa5532f, "barro"); planta(g, -0.98, 0.17, ZQ - 0.28, 0.34, 0x4c9a3c, 40, 0.6, "larga");
+  vaso(g, -1.78, 0.21, ZQ - 0.52, 0.2, 0x2a211d, "barro"); rafia(g, -1.78, 0.3, ZQ - 0.52, 1.15, 8); vaso(g, -0.98, 0.12, ZQ - 0.28, 0.12, 0xa5532f, "barro"); planta(g, -0.98, 0.17, ZQ - 0.28, 0.34, 0x4c9a3c, 40, 0.6, "larga");
   const cano = mat(0xd8cbb4, { roughness: 0.5 }); cone(g, 0.045, 0.045, 4.2, E + 0.07, 2.1, ZQ - 0.06, cano); [0.5, 1.9, 3.3].forEach((y) => cone(g, 0.052, 0.052, 0.06, E + 0.07, y, ZQ - 0.06, cano)); torno(g, [[0, 0], [0.07, 0], [0.07, 0.004], [0, 0.005]], -1.3, 0.001, zj, M.inox());
 
   cozinha(g, { marmParede, AZ, al, cromo, preto, louca, inox });
@@ -128,7 +130,7 @@ function cozinha(g, { marmParede, AZ, al, cromo, preto, louca, inox }) {
   placa(g, 1.36, 0.2, -0.48, 1.2, ZK + 0.088, 0, (c, w, h) => { [0.08, 0.31, 0.54, 0.77].forEach((k) => { const x = k * w + 40; c.fillStyle = "#c4281f"; c.beginPath(); c.moveTo(x - 34, h * 0.45); c.lineTo(x + 34, h * 0.45); c.lineTo(x + 24, h * 0.92); c.lineTo(x - 24, h * 0.92); c.fill(); c.strokeStyle = "#3e7a34"; c.lineWidth = 6; [-20, 0, 20].forEach((d) => { c.beginPath(); c.moveTo(x + d * 0.4, h * 0.45); c.lineTo(x + d, h * 0.2); c.stroke(); c.fillStyle = "#d8453a"; c.beginPath(); c.arc(x + d, h * 0.16, 11, 0, 7); c.fill(); }); }); }, 1024);
   grupo(g, -1.72, 0, ZK + 0.03, 0, (t) => V.geladeira(t, 0.66, 1.74, 0.66)); vaso(g, -1.86, 1.81, ZK + 0.32, 0.07, 0xf0eee8); planta(g, -1.86, 1.86, ZK + 0.32, 0.24, 0x4c9a3c, 50, 0.7);
   // gabinete da pia: três portas à esquerda e três gavetas à direita
-  const carv = mat(0xa17c55, { roughness: 0.5, tipo: "madeira" }), gx = [-1.28, -0.04]; bloco(g, ...gx, 0.16, 0.86, ZK + 0.5, ZK + 0.02, carv); [gx[0] + 0.06, -0.66, gx[1] - 0.06].forEach((x) => [0.08, 0.44].forEach((d) => cone(g, 0.016, 0.02, 0.16, x, 0.08, ZK + d, cromo)));
+  const carv = mat(0xa17c55, { roughness: 0.5, tipo: "madeira" }), gx = [-1.28, -0.04]; bloco(g, ...gx, 0.16, 0.7, ZK + 0.5, ZK + 0.02, carv); gx.forEach((x, i) => bloco(g, i ? x - 0.02 : x, i ? x : x + 0.02, 0.7, 0.86, ZK + 0.5, ZK + 0.02, carv)); bloco(g, ...gx, 0.7, 0.86, ZK + 0.5, ZK + 0.485, carv); [gx[0] + 0.06, -0.66, gx[1] - 0.06].forEach((x) => [0.08, 0.44].forEach((d) => cone(g, 0.016, 0.02, 0.16, x, 0.08, ZK + d, cromo)));
   const cuba = [-0.8, -0.36, 0.12, 0.44], topo = [gx[0] - 0.02, gx[1] + 0.02, 0.04, 0.54]; // tampo de inox com a cuba rebaixada
   [[topo[0], cuba[0], 0, 0.54], [cuba[1], topo[1], 0, 0.54], [cuba[0], cuba[1], 0, cuba[2]], [cuba[0], cuba[1], cuba[3], 0.54]].forEach(([a, b, c, d]) => caixa(g, b - a, 0.03, d - c, (a + b) / 2, 0.875, ZK + (c + d) / 2, inox, true)); caixa(g, cuba[1] - cuba[0], 0.01, 0.32, -0.58, 0.72, ZK + 0.28, inox, true); [[cuba[0], 0.28, 0.006, 0.32], [cuba[1], 0.28, 0.006, 0.32], [-0.58, 0.12, 0.44, 0.006], [-0.58, 0.44, 0.44, 0.006]].forEach(([x, d, w, l]) => caixa(g, w, 0.16, l, x, 0.8, ZK + d, inox)); torno(g, [[0, 0.003], [0.035, 0.003], [0.04, 0]], -0.58, 0.726, ZK + 0.28, cromo); V.torneira(g, -0.58, 0.89, ZK + 0.07);
   [0, 1, 2].forEach((i) => { const a = gx[0] + 0.01 + i * 0.3; bloco(g, a, a + 0.292, 0.18, 0.82, ZK + 0.516, ZK + 0.5, carv); caixa(g, 0.014, 0.2, 0.022, a + (i === 2 ? 0.045 : 0.25), 0.56, ZK + 0.527, cromo); });
@@ -156,7 +158,7 @@ function cozinha(g, { marmParede, AZ, al, cromo, preto, louca, inox }) {
 // área gourmet nos fundos: parte coberta, parte a céu aberto
 export function gourmetRecanto1(g) {
   const areia = mat(0xb9976b, { roughness: 1, tipo: "areia" }), teto = mat(0xf3f1ec), preto = M.preto(), louca = M.plastico(), aco = M.inox(), al = ouAl();
-  const pedra = tijolos(["#8b6552", "#7a4f3f", "#a88d78", "#a9a4a0", "#b59f80", "#6b4033", "#94796a"], "#8d8175"), verm = tijolos(["#8c2015", "#94271a", "#841c12"], "#d8cfc5", { relevo: 0.009 }), PD = [0.95, 0.95], TJ = [0.7, 0.7];
+  const pedra = tijolos(["#846c5e", "#75594d", "#9c8a7a", "#a09c99", "#a89a86", "#6a4e44", "#8c7a6f"], "#8a8078"), verm = tijolos(["#7c3a2e", "#843f32", "#733327", "#7a3429"], "#c9c0b6", { relevo: 0.009 }), PD = [0.95, 0.95], TJ = [0.7, 0.7];
   const z0 = ZK - 0.1, H = 2.65, piso = ceramica("#cfd0d2", "#8b8c90", 4, 0.012, 0.3);
   bloco(g, E, D, -0.1, -0.005, z0, ZF, piso, [0.62, 0.62]);
   const jc = [-1.08, 1.12, 0.12, 2.12], pc = [1.18, 0, 1.94, 2.15], face = (y0, y1, m) => uvMetro(parede(g, E, y0, D, y1, z0, 0.03, [jc, pc].map(([a, b, c, d]) => [a, Math.max(b, y0), c, Math.min(d, y1)]).filter((f) => f[3] - f[1] > 0.001), m), PD);

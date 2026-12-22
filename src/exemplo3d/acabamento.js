@@ -27,7 +27,7 @@ const TIPOS = {
   areia: () => ({ e: [0.45, 0.45], bumpMap: campo(256, 256, (u, v) => fbm(u * 34, v * 34, 34, 3)), bumpScale: 0.008, map: campo(256, 256, (u, v) => 0.93 + 0.07 * fbm(u * 34, v * 34, 34, 3), true) }),
   tecido: () => ({ e: [0.09, 0.09], bumpMap: campo(256, 256, trama(28)), bumpScale: 0.0016, map: campo(256, 256, (u, v) => 0.72 + 0.2 * trama(28)(u, v) + 0.08 * fbm(u * 12, v * 12, 12, 2), true) }),
   estopa: () => ({ e: [0.16, 0.16], bumpMap: campo(256, 256, trama(20)), bumpScale: 0.003, map: campo(256, 256, (u, v) => 0.6 + 0.3 * trama(20)(u, v) + 0.1 * fbm(u * 10, v * 10, 10, 3), true) }),
-  linho: () => ({ e: [0.9, 0.9], bumpMap: campo(512, 512, (u, v) => { const w = fbm(u * 3 + 7, v * 3, 3, 3) * 1.4; return 0.75 * Math.abs(fbm(u * 5 + w, v * 5 + w, 64, 3) - 0.5) * 2 + 0.25 * fbm(u * 9, v * 3, 9, 3); }), bumpScale: 0.011 }),
+  linho: () => ({ e: [0.9, 0.9], bumpMap: campo(512, 512, (u, v) => { const w = fbm(u * 3 + 7, v * 3, 3, 3) * 1.4; return 0.75 * Math.abs(fbm(u * 5 + w, v * 5 + w, 64, 3) - 0.5) * 2 + 0.25 * fbm(u * 9, v * 3, 9, 3); }), bumpScale: 0.03 }),
   atoalhado: () => ({ e: [0.07, 0.07], bumpMap: campo(128, 128, (u, v) => ruido(u * 26, v * 26, 26)), bumpScale: 0.0045, map: campo(128, 128, (u, v) => 0.78 + 0.22 * ruido(u * 26, v * 26, 26), true) }),
   madeira: () => { const f = (u, v) => { const w = fbm(u * 2, v * 4, 4, 3), an = 0.5 + 0.5 * Math.sin((v * 7 + w * 2.6) * 6.283), fi = ruido(u * 10, v * 150, 150); return lim(0.5 * an + 0.32 * fi + 0.18 * ruido(u * 36, v * 220, 220)); }; return { e: [0.95, 0.42], map: campo(512, 512, (u, v) => { const k = f(u, v); return [0.56 + 0.44 * k, 0.5 + 0.48 * k, 0.45 + 0.5 * k]; }, true), bumpMap: campo(512, 512, f), bumpScale: 0.0009 }; },
   inox: () => ({ e: [0.5, 0.12], roughnessMap: campo(256, 256, (u, v) => 0.55 + 0.45 * ruido(u * 3, v * 128, 128)) }),
@@ -45,10 +45,12 @@ export function vestir(m) {
 
 // porcelanato imitando mármore: 2 x 2 peças, cada uma com um recorte diferente dos veios
 export const marmoreNovo = (k, base, veio, forca) => uma("marm" + k, () => {
-  const N = 1024, v1 = (x, y) => { const wx = (fbm(x * 1.3 + 3, y * 1.3, 256, 4) - 0.5) * 1.5, wy = (fbm(x * 1.3, y * 1.3 + 9, 256, 4) - 0.5) * 1.5, r = 1 - Math.abs(fbm((x + y) * 0.95 + wx, (y - x) * 0.42 + wy + 20, 256, 3) - 0.5) * 2; return r; };
+  const N = 1024, faixa = (d, w) => 1 - Math.abs(Math.sin(Math.PI * (d + w)));
+  // veios em diagonal, quase retos, que somem e voltam ao longo da peça
+  const v1 = (x, y) => { const w = (fbm(x * 0.9 + 3, y * 0.9, 256, 3) - 0.5) * 0.9 + (fbm(x * 5, y * 5 + 9, 256, 3) - 0.5) * 0.09, m = lim((fbm(x * 1.3 + 11, y * 1.3, 256, 2) - 0.36) * 3.4), m2 = lim((fbm(x * 1.7, y * 1.7 + 31, 256, 2) - 0.45) * 4); return [faixa((x * 0.62 + y) * 0.62, w) * m, faixa((x * 1.1 + y * 0.8) * 1.05 + 0.3, w * 1.5) * m2]; };
   const f = (u, v) => {
     const a = Math.floor(u * 2), b = Math.floor(v * 2), fx = u * 2 - a, fy = v * 2 - b, bd = Math.min(fx, 1 - fx, fy, 1 - fy); if (bd < 0.0035) return [0.62, 0.61, 0.6];
-    const x = fx * 1.5 + a * 7.3 + b * 3.1, y = fy * 1.5 + b * 5.7 + a * 2.2, r = v1(x, y), fino = Math.pow(lim((r - 0.93) / 0.07), 2), largo = Math.pow(lim((r - 0.55) / 0.45), 3), nuv = fbm(x * 2, y * 2, 256, 3);
+    const x = fx * 1.5 + a * 7.3 + b * 3.1, y = fy * 1.5 + b * 5.7 + a * 2.2, [r, r2] = v1(x, y), fino = Math.pow(lim((r - 0.93) / 0.07), 2) + 0.55 * Math.pow(lim((r2 - 0.95) / 0.05), 2), largo = Math.pow(lim((r - 0.45) / 0.55), 3), nuv = fbm(x * 2, y * 2, 256, 3);
     const t = lim(forca * (0.6 * fino + 0.3 * largo) + 0.05 * nuv); return base.map((c, i) => c * (1 - t) + veio[i] * t);
   };
   return new THREE.MeshStandardMaterial({ roughness: 0.16, map: campo(N, N, f, true), envMapIntensity: 1.2 });

@@ -10,7 +10,7 @@ a{color:inherit;text-decoration:none}
 #real.on{opacity:1;visibility:visible}
 #verFoto{position:absolute;z-index:4;right:clamp(20px,4.4vw,64px);bottom:44px;height:46px;padding:0 20px;font:600 15px var(--sans);color:#fff;background:rgba(20,28,55,.8);border:1.5px solid rgba(255,255,255,.7);border-radius:99px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 #verFoto.on{opacity:1;visibility:visible}
-#sombra{pointer-events:none;background:linear-gradient(180deg,rgba(15,20,40,.6),transparent 26%,transparent 66%,rgba(15,20,40,.7))}
+#sombra{pointer-events:none;background:linear-gradient(180deg,rgba(15,20,40,.45),transparent 22%,transparent 70%,rgba(15,20,40,.62))}
 #tags{pointer-events:none}
 .tag{position:absolute;left:0;top:0;opacity:0;transition:opacity .35s;display:flex;flex-direction:column;align-items:center}
 .tag.on{opacity:1}

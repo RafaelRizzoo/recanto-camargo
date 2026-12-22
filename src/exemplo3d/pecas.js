@@ -67,7 +67,7 @@ export function rafia(g, x, y, z, alt, n = 7, cor = 0x3f7f33) {
   const fibra = mat(0x4a3726, { roughness: 1, tipo: "estopa" });
   for (let i = 0; i < n; i++) {
     const a = i * 2.4 + 0.4, h = alt * (0.55 + 0.45 * ((i * 0.618) % 1)), bx = x + Math.cos(a) * 0.05, bz = z + Math.sin(a) * 0.05, tx = x + Math.cos(a) * 0.17, tz = z + Math.sin(a) * 0.17; tubo(g, [[bx, y, bz], [(bx + tx) / 2, y + h * 0.5, (bz + tz) / 2], [tx, y + h, tz]], 0.012, fibra);
-    for (let k = 0; k < 4; k++) { const b = a + (k - 1.5) * 1.5, l = 0.2 + rnd() * 0.08, ex = tx + Math.cos(b) * l, ey = y + h + 0.1 + rnd() * 0.09, ez = tz + Math.sin(b) * l; tubo(g, [[tx, y + h - 0.03, tz], [(tx + ex) / 2, ey - 0.02, (tz + ez) / 2], [ex, ey, ez]], 0.004, talo); const it = []; for (let j = 0; j < 8; j++) { const o = new THREE.Object3D(); o.position.set(ex, ey, ez); o.rotation.set((j - 3.5) * 0.34, -b + Math.PI, 1.15 + Math.abs(j - 3.5) * 0.12, "YXZ"); o.scale.set(0.26, 0.26, 0.3); it.push(o); } folhagem(g, FOLHA.fina, it, cor); }
+    for (let k = 0; k < 4; k++) { const b = a + (k - 1.5) * 1.5, l = 0.13 + rnd() * 0.06, ex = tx + Math.cos(b) * l, ey = y + h + 0.1 + rnd() * 0.09, ez = tz + Math.sin(b) * l; tubo(g, [[tx, y + h - 0.03, tz], [(tx + ex) / 2, ey - 0.02, (tz + ez) / 2], [ex, ey, ez]], 0.004, talo); const it = []; for (let j = 0; j < 8; j++) { const o = new THREE.Object3D(); o.position.set(ex, ey, ez); o.rotation.set((j - 3.5) * 0.34, -b + Math.PI, 1.15 + Math.abs(j - 3.5) * 0.12, "YXZ"); o.scale.set(0.21, 0.21, 0.26); it.push(o); } folhagem(g, FOLHA.fina, it, cor); }
   }
 }
 export function vaso(g, x, y, z, r, cor, tipo) {

@@ -88,7 +88,7 @@ export function segundoAndar(g, p2, jan) {
 export function terceiroAndar(g) {
   const branco = mat(0xf2f1ee), teto = mat(0xf5f4f1), areia = mat(0xa79a88, { roughness: 0.95 }), capa = mat(0xdcbfa9), reboco = mat(0xb8ab98, { roughness: 1, tipo: "areia" }), esc = madeira(), preto = M.preto(), louca = M.plastico(), aco = M.inox();
   const piso = ceramica("#eeebe6", "#a98f7c", 4, 0.012, 0.18), PISO = [0.55, 0.55];
-  const pedra = tijolos(["#8f6f5e", "#7f5c4c", "#a18a76", "#a9a4a0", "#83807f", "#6e4c3e", "#ab9a84"], "#8d8175"), vermelho = tijolos(["#8f2516", "#9a2c1c", "#832013"], "#cfc4b9", { relevo: 0.009 });
+  const pedra = tijolos(["#8a7466", "#775f53", "#9a8a7b", "#a29e9b", "#83807f", "#6a5147", "#a39685"], "#8d8175"), vermelho = tijolos(["#7c3a2e", "#843f32", "#733327", "#7a3429"], "#c9c0b6", { relevo: 0.009 });
   const chao = (x0, x1, z0, z1, y) => { bloco(g, x0, x1, T2 + 0.12, y - 0.02, z0, z1, branco); bloco(g, x0, x1, y - 0.02, y, z0, z1, piso, PISO); };
   chao(E, D, -0.18, -4.2, Y3); chao(E, -0.07, -4.2, -7.5, S3); chao(-0.07, 1.5, ZB, -7.5, S3); chao(1.5, D, -6.06, -7.5, S3); chao(E, -0.6, -7.5, -9.1, S3);
   bloco(g, 1.5, D, T2, 9.09, ZB, -5.78, piso, PISO); bloco(g, 1.5, D, T2, 9.28, -5.78, -6.06, piso, PISO);
