@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passeio 3D pelo Recanto 2 (exemplo) | Recanto Camargo</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oleo+Script+Swash+Caps&family=Playfair+Display:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/exemplo3d/casas.css">
+</head>
+<body data-casa="2">
+  <main id="palco">
+    <canvas id="cena" aria-label="Passeio pela maquete 3D do Recanto 2"></canvas>
+    <img id="real" alt="Foto real do mesmo ambiente">
+    <div id="sombra"></div>
+    <div id="tags"></div>
+
+    <header><a id="marca" href="#">Recanto Camargo</a><span id="tipo"></span></header>
+
+    <section class="texto" id="hero">
+      <span class="eyebrow">Recanto Camargo 2, Aparecida</span>
+      <h1>Suba ao<br>Recanto 2.</h1>
+      <p>Role a página para chegar pela rua, abrir a porta, subir a escada e ir até o terraço.</p>
+    </section>
+
+    <div id="legenda"><small id="lCasa"></small><strong id="lNome"></strong></div>
+    <button id="verFoto" type="button" aria-pressed="false">Ver foto real</button>
+    <div id="barra"><i></i></div>
+
+    <section class="texto" id="final">
+      <span class="eyebrow">Recanto Camargo 2</span>
+      <h2>Agora escolha<br>as suas datas.</h2>
+      <div class="acoes">
+        <a class="btn cheio" id="reservar" href="#">Ver datas</a>
+        <a class="btn" id="rever" href="#">Rever o passeio</a>
+        <a class="btn" href="exemplo-recanto-1.html">Conhecer o Recanto 1</a>
+      </div>
+    </section>
+  </main>
+  <div id="rolagem"></div>
+  <script type="module" src="/src/exemplo3d/casas.js"></script>
+</body>
+</html>

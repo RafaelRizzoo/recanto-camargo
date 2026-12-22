@@ -3,43 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chegada em 3D (exemplo) | Recanto Camargo</title>
+  <title>Passeios 3D (exemplo) | Recanto Camargo</title>
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oleo+Script+Swash+Caps&family=Playfair+Display:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/exemplo3d/casas.css">
 </head>
-<body>
-  <main id="palco">
-    <div id="noite"></div>
-    <canvas id="cena" aria-label="Maquete 3D das fachadas dos recantos"></canvas>
-    <img id="real" alt="Foto real do mesmo ambiente">
-    <div id="sombra"></div>
-    <div id="tags"></div>
-
-    <header><a id="marca" href="#">Recanto Camargo</a><span id="tipo"></span></header>
-
-    <section class="texto" id="hero">
-      <span class="eyebrow">Aparecida, SP</span>
-      <h1>Chegue ao<br>seu recanto.</h1>
-      <p>Role a página para chegar pela rua, abrir a porta, subir a escada e entrar nas casas.</p>
-    </section>
-
-    <div id="legenda"><small id="lCasa"></small><strong id="lNome"></strong></div>
-    <button id="verFoto" type="button" aria-pressed="false">Ver foto real</button>
-    <div id="barra"><i></i></div>
-
-    <section class="texto" id="final">
-      <span class="eyebrow">Recanto Camargo</span>
-      <h2>Agora escolha<br>as suas datas.</h2>
-      <div class="acoes">
-        <a class="btn cheio" id="reservar" href="#">Ver datas</a>
-        <a class="btn" id="rever" href="#">Rever o passeio</a>
-      </div>
-    </section>
+<body class="escolha">
+  <main>
+    <a id="marca" href="/">Recanto Camargo</a>
+    <h1>Qual recanto você<br>quer conhecer?</h1>
+    <nav>
+      <a href="exemplo-recanto-1.html"><img src="/src/exemplo3d/r1-entrada.webp" alt="Entrada do Recanto 1"><strong>Recanto 1</strong><span>Casa térrea, com jardim de inverno</span></a>
+      <a href="exemplo-recanto-2.html"><img src="/src/assets/img/recanto2/fachada.webp" alt="Fachada do Recanto 2"><strong>Recanto 2</strong><span>Três andares, com terraço</span></a>
+    </nav>
   </main>
-  <div id="rolagem"></div>
-  <script type="module" src="/src/exemplo3d/casas.js"></script>
 </body>
 </html>

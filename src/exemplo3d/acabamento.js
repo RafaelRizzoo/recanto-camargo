@@ -1,0 +1,71 @@
+// Acabamentos: texturas de cor e relevo geradas em canvas, sempre em escala de metro.
+import * as THREE from "three";
+
+// ruído próprio, separado do sorteio das peças, para o desenho não mudar a posição delas
+const TAB = new Uint8Array(512); { let s = 91; const p = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) TAB[i] = p[i & 255]; }
+// ruído de valor que se repete a cada P unidades
+export function ruido(x, y, P = 256) {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), m = (a) => ((a % P) + P) % P;
+  const h = (a, b) => TAB[(TAB[m(a) & 255] + m(b)) & 255] / 255, a = h(xi, yi), b = h(xi + 1, yi), c = h(xi, yi + 1), d = h(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+export function fbm(x, y, P, o = 4) { let s = 0, a = 0.5, t = 0; for (let i = 0; i < o; i++) { s += a * ruido(x, y, P); t += a; x *= 2; y *= 2; P *= 2; a *= 0.5; } return s / t; }
+
+// textura a partir de uma função por pixel; f devolve cinza (número) ou [r,g,b], de 0 a 1
+export function campo(w, h, f, cor = false) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), im = x.createImageData(w, h), d = im.data;
+  for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) { const v = f(i / w, j / h), a = Array.isArray(v); d[k] = 255 * (a ? v[0] : v); d[k + 1] = 255 * (a ? v[1] : v); d[k + 2] = 255 * (a ? v[2] : v); d[k + 3] = 255; }
+  x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); if (cor) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), feitos = {};
+const uma = (k, f) => (feitos[k] ||= f());
+const trama = (n) => (u, v) => { const x = u * n, y = v * n, ix = Math.floor(x), iy = Math.floor(y), a = Math.sin((x - ix) * Math.PI), b = Math.sin((y - iy) * Math.PI); return (ix + iy) % 2 ? a * (0.55 + 0.45 * b) : b * (0.55 + 0.45 * a); };
+
+// cada tipo: escala em metros e os mapas que recebe
+const TIPOS = {
+  parede: () => ({ e: [0.5, 0.5], bumpMap: campo(256, 256, (u, v) => 0.6 * fbm(u * 24, v * 24, 24, 3) + 0.4 * fbm(u * 5, v * 5, 5, 2)), bumpScale: 0.0022 }),
+  areia: () => ({ e: [0.45, 0.45], bumpMap: campo(256, 256, (u, v) => fbm(u * 34, v * 34, 34, 3)), bumpScale: 0.008, map: campo(256, 256, (u, v) => 0.93 + 0.07 * fbm(u * 34, v * 34, 34, 3), true) }),
+  tecido: () => ({ e: [0.09, 0.09], bumpMap: campo(256, 256, trama(28)), bumpScale: 0.0016, map: campo(256, 256, (u, v) => 0.72 + 0.2 * trama(28)(u, v) + 0.08 * fbm(u * 12, v * 12, 12, 2), true) }),
+  estopa: () => ({ e: [0.16, 0.16], bumpMap: campo(256, 256, trama(20)), bumpScale: 0.003, map: campo(256, 256, (u, v) => 0.6 + 0.3 * trama(20)(u, v) + 0.1 * fbm(u * 10, v * 10, 10, 3), true) }),
+  linho: () => ({ e: [0.9, 0.9], bumpMap: campo(512, 512, (u, v) => { const w = fbm(u * 3 + 7, v * 3, 3, 3) * 1.4; return 0.75 * Math.abs(fbm(u * 5 + w, v * 5 + w, 64, 3) - 0.5) * 2 + 0.25 * fbm(u * 9, v * 3, 9, 3); }), bumpScale: 0.011 }),
+  atoalhado: () => ({ e: [0.07, 0.07], bumpMap: campo(128, 128, (u, v) => ruido(u * 26, v * 26, 26)), bumpScale: 0.0045, map: campo(128, 128, (u, v) => 0.78 + 0.22 * ruido(u * 26, v * 26, 26), true) }),
+  madeira: () => { const f = (u, v) => { const w = fbm(u * 2, v * 4, 4, 3), an = 0.5 + 0.5 * Math.sin((v * 7 + w * 2.6) * 6.283), fi = ruido(u * 10, v * 150, 150); return lim(0.5 * an + 0.32 * fi + 0.18 * ruido(u * 36, v * 220, 220)); }; return { e: [0.95, 0.42], map: campo(512, 512, (u, v) => { const k = f(u, v); return [0.56 + 0.44 * k, 0.5 + 0.48 * k, 0.45 + 0.5 * k]; }, true), bumpMap: campo(512, 512, f), bumpScale: 0.0009 }; },
+  inox: () => ({ e: [0.5, 0.12], roughnessMap: campo(256, 256, (u, v) => 0.55 + 0.45 * ruido(u * 3, v * 128, 128)) }),
+  couro: () => ({ e: [0.12, 0.12], bumpMap: campo(256, 256, (u, v) => 1 - Math.abs(fbm(u * 14, v * 14, 14, 2) - 0.5) * 2), bumpScale: 0.0018 }),
+  bambu: () => ({ e: [0.5, 0.05], map: campo(256, 128, (u, v) => { const k = ruido(u * 4, v * 40, 40); return [0.78 + 0.22 * k, 0.72 + 0.26 * k, 0.62 + 0.3 * k]; }, true) }),
+  barro: () => ({ e: [0.2, 0.2], map: campo(128, 128, (u, v) => 0.78 + 0.22 * fbm(u * 8, v * 8, 8, 3), true), bumpMap: campo(128, 128, (u, v) => fbm(u * 16, v * 16, 16, 2)), bumpScale: 0.0015 }),
+  trancado: () => ({ e: [0.11, 0.11], map: campo(128, 128, (u, v) => 0.5 + 0.5 * trama(8)(u, v), true), bumpMap: campo(128, 128, trama(8)), bumpScale: 0.006 }),
+};
+// tipo pedido no material, ou reboco fino para as superfícies foscas sem desenho próprio
+export const tipoDe = (m) => (m.isMeshStandardMaterial ? m.userData.tipo || (!m.map && !m.transparent && m.roughness > 0.8 ? "parede" : null) : null);
+export function vestir(m) {
+  const tipo = tipoDe(m); if (!tipo || m.userData.vestido) return tipo && uma(tipo, TIPOS[tipo]).e;
+  const { e, ...mapas } = uma(tipo, TIPOS[tipo]); Object.entries(mapas).forEach(([k, v]) => { if (!(k === "map" && m.map)) m[k] = v; }); m.userData.vestido = true; m.needsUpdate = true; return e;
+}
+
+// porcelanato imitando mármore: 2 x 2 peças, cada uma com um recorte diferente dos veios
+export const marmoreNovo = (k, base, veio, forca) => uma("marm" + k, () => {
+  const N = 1024, v1 = (x, y) => { const wx = (fbm(x * 1.3 + 3, y * 1.3, 256, 4) - 0.5) * 1.5, wy = (fbm(x * 1.3, y * 1.3 + 9, 256, 4) - 0.5) * 1.5, r = 1 - Math.abs(fbm((x + y) * 0.95 + wx, (y - x) * 0.42 + wy + 20, 256, 3) - 0.5) * 2; return r; };
+  const f = (u, v) => {
+    const a = Math.floor(u * 2), b = Math.floor(v * 2), fx = u * 2 - a, fy = v * 2 - b, bd = Math.min(fx, 1 - fx, fy, 1 - fy); if (bd < 0.0035) return [0.62, 0.61, 0.6];
+    const x = fx * 1.5 + a * 7.3 + b * 3.1, y = fy * 1.5 + b * 5.7 + a * 2.2, r = v1(x, y), fino = Math.pow(lim((r - 0.93) / 0.07), 2), largo = Math.pow(lim((r - 0.55) / 0.45), 3), nuv = fbm(x * 2, y * 2, 256, 3);
+    const t = lim(forca * (0.6 * fino + 0.3 * largo) + 0.05 * nuv); return base.map((c, i) => c * (1 - t) + veio[i] * t);
+  };
+  return new THREE.MeshStandardMaterial({ roughness: 0.16, map: campo(N, N, f, true), envMapIntensity: 1.2 });
+});
+// cerâmica com rejunte rebaixado e leve variação entre as peças
+export const ceramica = (fundo, rejunte, n = 4, esp = 0.02, rug = 0.2) => {
+  const c0 = new THREE.Color(fundo), c1 = new THREE.Color(rejunte), dentro = (u, v) => { const x = (u * n) % 1, y = (v * n) % 1; return lim(Math.min(x, 1 - x, y, 1 - y) / esp - 0.35); }, s = (c) => { const h = c.clone().convertLinearToSRGB(); return [h.r, h.g, h.b]; }, a = s(c0), b = s(c1);
+  const map = campo(512, 512, (u, v) => { const k = lim(dentro(u, v) * 3), q = 0.965 + 0.035 * ruido(Math.floor(u * n) * 3.7, Math.floor(v * n) * 5.1, 256) + 0.02 * (fbm(u * 8, v * 8, 8, 3) - 0.5); return a.map((x, i) => lim((x * k + b[i] * (1 - k)) * q)); }, true);
+  const bumpMap = campo(512, 512, (u, v) => lim(dentro(u, v))); [map, bumpMap].forEach((t) => t.repeat.set(1 / n, 1 / n));
+  return new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: 0.0025, roughness: rug });
+};
+// tijolinho e revestimento: 8 peças por 12 fiadas, com relevo próprio
+export const tijolos = (cores, rejunte, o = {}) => {
+  const { nx = 4, ny = 12, gx = 0.02, gy = 0.05, relevo = 0.006, rug = 0.85 } = o, paleta = [rejunte, ...cores].map((c) => { const k = new THREE.Color(c).convertLinearToSRGB(); return [k.r, k.g, k.b]; });
+  const peca = (u, v) => { const l = Math.floor(v * ny), x = u * nx + (l % 2) * 0.5, i = ((Math.floor(x) % nx) + nx) % nx, fx = x - Math.floor(x), fy = v * ny - l; return [l, i, lim(Math.min(fx, 1 - fx) / gx), lim(Math.min(fy, 1 - fy) / gy)]; };
+  const map = campo(1024, 1024, (u, v) => { const [l, i, a, b] = peca(u, v), k = Math.min(a, b), c = paleta[1 + (TAB[(l * 31 + i * 17) & 255] % cores.length)], q = 0.74 + 0.4 * fbm(u * 22 + l, v * 22 + i * 3, 256, 4) + 0.08 * ruido(l * 3.3, i * 7.7); return c.map((x, n) => lim((x * k + paleta[0][n] * (1 - k)) * q)); }, true);
+  const bumpMap = campo(512, 512, (u, v) => { const [l, i, a, b] = peca(u, v); return lim(Math.min(a, b) * (0.6 + 0.25 * ruido(l * 5.3, i * 2.9) + 0.25 * fbm(u * 30, v * 30, 30, 3))); });
+  return new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: relevo, roughness: rug });
+};
+export const granitoNovo = (a, b, c, d) => new THREE.MeshStandardMaterial({ roughness: 0.14, map: campo(512, 512, (u, v) => { const k = [a, b, c, d].map((x) => { const q = new THREE.Color(x).convertLinearToSRGB(); return [q.r, q.g, q.b]; }), n = ruido(u * 90, v * 90, 90) * 0.6 + fbm(u * 20, v * 20, 20, 2) * 0.4; return n < 0.36 ? k[0] : n < 0.52 ? k[1] : n < 0.68 ? k[2] : k[3]; }, true) });
