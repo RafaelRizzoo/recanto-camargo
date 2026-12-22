@@ -72,9 +72,9 @@ export const ceramica = (fundo, rejunte, n = 4, esp = 0.02, rug = 0.2) => {
 };
 // tijolinho e revestimento: 8 peças por 12 fiadas, com relevo próprio
 export const tijolos = (cores, rejunte, o = {}) => {
-  const { nx = 4, ny = 12, gx = 0.02, gy = 0.05, relevo = 0.006, rug = 0.85 } = o, paleta = [rejunte, ...cores].map((c) => { const k = new THREE.Color(c).convertLinearToSRGB(); return [k.r, k.g, k.b]; });
+  const { nx = 4, ny = 12, gx = 0.02, gy = 0.05, relevo = 0.006, rug = 0.85, sombra = 0.09 } = o, paleta = [rejunte, ...cores].map((c) => { const k = new THREE.Color(c).convertLinearToSRGB(); return [k.r, k.g, k.b]; });
   const peca = (u, v) => { const l = Math.floor(v * ny), x = u * nx + (l % 2) * 0.5, i = ((Math.floor(x) % nx) + nx) % nx, fx = x - Math.floor(x), fy = v * ny - l; return [l, i, lim(Math.min(fx, 1 - fx) / gx), lim(Math.min(fy, 1 - fy) / gy)]; };
-  const map = campo(1024, 1024, (u, v) => { const [l, i, a, b] = peca(u, v), k = Math.min(a, b), c = paleta[1 + (TAB[(l * 31 + i * 17) & 255] % cores.length)], q = 0.74 + 0.4 * fbm(u * 22 + l, v * 22 + i * 3, 256, 4) + 0.08 * ruido(l * 3.3, i * 7.7); return c.map((x, n) => lim((x * k + paleta[0][n] * (1 - k)) * q)); }, true);
+  const map = campo(1024, 1024, (u, v) => { const [l, i, a, b] = peca(u, v), k = Math.min(a, b), c = paleta[1 + (TAB[(l * 31 + i * 17) & 255] % cores.length)], fy = v * ny - l, luz = 1 + (sombra * (b < 1 ? (fy > 0.5 ? 1 : -1.6) : 0)) * k, q = (0.78 + 0.34 * fbm(u * 26 + l, v * 60 + i * 3, 256, 4) + 0.1 * ruido(l * 3.3, i * 7.7)) * luz; return c.map((x, n) => lim((x * k + paleta[0][n] * (1 - k)) * q)); }, true);
   const bumpMap = campo(512, 512, (u, v) => { const [l, i, a, b] = peca(u, v); return lim(Math.min(a, b) * (0.6 + 0.25 * ruido(l * 5.3, i * 2.9) + 0.25 * fbm(u * 30, v * 30, 30, 3))); });
   return new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: relevo, roughness: rug });
 };

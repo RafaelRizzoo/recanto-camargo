@@ -8,7 +8,7 @@ export const M = {
   preto: uma("preto", () => mat(0x17171a, { roughness: 0.42 })), ferro: uma("ferro", () => mat(0x1a1a1c, { roughness: 0.5, metalness: 0.35 })), louca: uma("louca", () => mat(0xf5f5f3, { roughness: 0.12 })), plastico: uma("plast", () => mat(0xf1f1ee, { roughness: 0.38 })),
   cromo: uma("cromo", () => mat(0xd9dcdf, { metalness: 1, roughness: 0.16 })), inox: uma("inox", () => mat(0xc2c5c8, { metalness: 0.92, roughness: 0.42, tipo: "inox" })), aluminio: uma("alu", () => mat(0xc3c6c9, { metalness: 0.75, roughness: 0.42 })), dourado: uma("ouro", () => mat(0xc39a4e, { metalness: 0.85, roughness: 0.32 })),
   imbuia: uma("imb", () => mat(0x5a2f22, { roughness: 0.3, tipo: "madeira" })), escura: uma("esc", () => mat(0x4a281c, { roughness: 0.28, tipo: "madeira" })), vidroPreto: uma("vp", () => mat(0x08090a, { roughness: 0.05, envMapIntensity: 1.3 })), espelho: uma("esp", () => mat(0xdfe5e8, { metalness: 1, roughness: 0.03, envMapIntensity: 1.1 })),
-  lencol: uma("len", () => mat(0xf3f3f5, { roughness: 0.95, tipo: "linho" })), fronha: uma("fro", () => mat(0xfafafc, { roughness: 0.95, tipo: "linho", side: THREE.DoubleSide })), toalha: uma("toa", () => mat(0xf6f4ee, { roughness: 1, tipo: "atoalhado", side: THREE.DoubleSide })), saia: uma("sai", () => mat(0xdcdce0, { roughness: 1, tipo: "tecido", side: THREE.DoubleSide })),
+  dobra: uma("dob", () => mat(0xe6e6ea, { roughness: 0.95, tipo: "linho", side: THREE.DoubleSide })), lencol: uma("len", () => mat(0xf3f3f5, { roughness: 0.95, tipo: "linho" })), fronha: uma("fro", () => mat(0xfafafc, { roughness: 0.95, tipo: "linho", side: THREE.DoubleSide })), toalha: uma("toa", () => mat(0xf6f4ee, { roughness: 1, tipo: "atoalhado", side: THREE.DoubleSide })), saia: uma("sai", () => mat(0xdcdce0, { roughness: 1, tipo: "tecido", side: THREE.DoubleSide })),
   marrom: uma("mar", () => mat(0x8a5230, { roughness: 1, tipo: "atoalhado", side: THREE.DoubleSide })), vidroClaro: uma("vc", () => mat(0xdfeeee, { transparent: true, opacity: 0.3, roughness: 0.04, depthWrite: false, envMapIntensity: 1.6 })), couro: uma("cou", () => mat(0x1b1b1d, { roughness: 0.45, tipo: "couro" })),
   manta: uma("man", () => new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide, map: textura(256, 256, (c) => { c.fillStyle = "#e6e8e6"; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 1500; i++) { const x = rnd() * 256, y = rnd() * 256, k = fbm(x / 34, y / 34, 64, 3); c.fillStyle = k > 0.56 ? "rgba(76,78,82,.75)" : k > 0.47 ? "rgba(146,150,150,.6)" : "rgba(252,252,250,.7)"; c.fillRect(x, y, 2 + rnd() * 5, 1 + rnd() * 2); } }) })),
 };
@@ -33,10 +33,11 @@ export function rolo(g, x, y, z, r, l, rot, m) {
 }
 // lençol dobrado em leque, como nas fotos dos quartos
 export function leque(g, x, y, z, R, rot, m) {
-  const f = (u, v) => { const a = (u - 0.5) * 3.7, p = Math.pow(Math.abs(Math.sin(u * 11 * Math.PI)), 0.75), q = R * v * (0.94 + 0.06 * Math.sin(u * 22 * Math.PI) + 0.05 * Math.sin(u * 5)); return [Math.sin(a) * q, 0.006 + 0.055 * p * Math.pow(v, 0.55) * (1 - 0.45 * v) + 0.03 * Math.pow(1 - v, 3), Math.cos(a) * q]; };
-  const p = malha(g, superficie(132, 9, f, [R * 3, R]), m, x, y, z); p.rotation.y = rot;
-  almofada(g, x, y + 0.035, z, 0.17, 0.12, 0.09, m, -Math.PI / 2, rot, 0);
+  // pano de baixo aberto em meia-lua e, do outro lado do nó, um laço menor; as pregas têm largura irregular
+  const s = rnd() * 9, abre = (n, giro, ang, raio) => { const p = malha(g, superficie(150, 12, (u, v) => { const w = u + 0.035 * Math.sin(u * 17 + s) + 0.02 * Math.sin(u * 31 + s * 2), a = (u - 0.5) * ang, prega = Math.pow(Math.abs(Math.sin(w * n * Math.PI)), 0.7), amp = 0.6 + 0.6 * ruidoSuave(u * 7 + s), q = raio * v * (0.9 + 0.1 * Math.sin(u * 5.3 + s) + 0.05 * Math.sin(u * 13)); return [Math.sin(a) * q, 0.005 + 0.085 * amp * prega * Math.pow(v, 0.6) * (1 - 0.5 * v) * (1 - Math.pow(v, 7)) + 0.034 * Math.pow(1 - v, 3), Math.cos(a) * q]; }, [raio * 3, raio]), m, x, y, z); p.rotation.y = rot + giro; };
+  abre(12, 0, 3.0, R); abre(7, Math.PI, 2.3, R * 0.62);
 }
+const ruidoSuave = (t) => fbm(t, 1.7, 64, 2);
 // cama box com saia franzida; cabeceira em "x" (esquerda), "-x" (direita) ou "z" (fundo)
 export function cama(g, x0, x1, z0, z1, Y, cab, o = {}) {
   const W = cab === "z" ? x1 - x0 : z0 - z1, C = cab === "z" ? z0 - z1 : x1 - x0, casal = W > 1.1, L = M.lencol(), F = M.fronha();
@@ -48,8 +49,8 @@ export function cama(g, x0, x1, z0, z1, Y, cab, o = {}) {
     macio(t, W, 0.27, C, 0, 0.475, C / 2, L, 0.06); macio(t, W + 0.012, 0.02, C + 0.012, 0, 0.372, C / 2, L, 0.009);
     const top = 0.61;
     (casal ? [-W * 0.245, W * 0.245] : [0]).forEach((d, i) => { const w = casal ? W * 0.47 : 0.62; if (casal) almofada(t, d, top + 0.17, 0.13, w, 0.42, 0.15, F, -0.42, (i - 0.5) * 0.06, 0); almofada(t, d * 0.97, top + (casal ? 0.13 : 0.075), casal ? 0.34 : 0.28, w, 0.42, 0.16, F, casal ? -0.95 : -1.42, (i - 0.5) * -0.1, 0); });
-    if (o.leque !== false) { leque(t, casal ? -0.06 : 0, top, C * 0.5, casal ? 0.47 : 0.33, o.giro || 0.15, F); rolo(t, casal ? W * 0.27 : 0.12, top + 0.068, C * (casal ? 0.47 : 0.36), 0.066, 0.31, casal ? -0.7 : 0.25, M.toalha()); if (casal) rolo(t, -W * 0.27, top + 0.056, C * 0.36, 0.055, 0.27, 0.1, M.toalha()); }
-    else { (casal ? [-W * 0.23, W * 0.2] : [0]).forEach((d, i) => rolo(t, d, top + 0.066, C * 0.36, 0.064, 0.32, i * 0.25 - 0.08, M.toalha())); malha(t, superficie(20, 8, (u, v) => [(u - 0.5) * W * 0.62 + v * 0.1, top + 0.012 + 0.012 * fbm(u * 5, v * 4, 32, 2), C * (0.6 + v * 0.16) + u * 0.07], [W * 0.6, 0.3]), F); }
+    if (o.leque !== false) { leque(t, casal ? -0.06 : 0, top, C * (casal ? 0.56 : 0.58), casal ? 0.62 : 0.4, o.giro || 0.15, M.dobra()); rolo(t, casal ? W * 0.31 : 0.16, top + 0.068, C * (casal ? 0.42 : 0.35), 0.066, 0.31, casal ? -0.7 : 0.25, M.toalha()); if (casal) rolo(t, -W * 0.27, top + 0.056, C * 0.36, 0.055, 0.27, 0.1, M.toalha()); }
+    else { (casal ? [-W * 0.23, W * 0.2] : [0]).forEach((d, i) => rolo(t, d, top + 0.066, C * 0.36, 0.064, 0.32, i * 0.25 - 0.08, M.toalha())); [[0.74, 0.34, 0.024, 0.06], [0.7, 0.24, 0.046, 0.08]].forEach(([l, c, h, dz]) => { const L2 = W * l, C2 = C * c, p = malha(t, superficie(40, 24, (u, v) => { const e = Math.min(u, 1 - u, v, 1 - v), k = Math.min(1, e * 60); return [(u - 0.5) * L2, 0.002 + (h + 0.009 * fbm(u * 6, v * 5, 32, 3)) * Math.sqrt(k), (v - 0.5) * C2 + 0.012 * Math.sin(u * 4)]; }, [L2, C2]), M.dobra(), W * 0.06, top, C * (0.62 + dz)); p.rotation.y = 0.16; }); }
   });
 }
 export function ventilador(g, x, y, z, m = M.plastico()) {
