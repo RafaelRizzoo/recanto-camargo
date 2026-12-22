@@ -51,13 +51,13 @@ export function vestir(m) {
 
 // porcelanato imitando mármore: 2 x 2 peças, cada uma com um recorte diferente dos veios
 export const marmoreNovo = (k, base, veio, forca) => uma("marm" + k, () => {
-  const N = 1024, faixa = (d, w) => 1 - Math.abs(Math.sin(Math.PI * (d + w)));
+  const N = 1024;
   // veios em diagonal, quase retos, que somem e voltam ao longo da peça
-  const v1 = (x, y) => { const w = (fbm(x * 0.9 + 3, y * 0.9, 256, 3) - 0.5) * 0.9 + (fbm(x * 5, y * 5 + 9, 256, 3) - 0.5) * 0.09, m = lim((fbm(x * 1.3 + 11, y * 1.3, 256, 2) - 0.24) * 3.4), m2 = lim((fbm(x * 1.7, y * 1.7 + 31, 256, 2) - 0.34) * 4); return [faixa((x * 0.66 + y) * 1.05, w) * m, faixa((x * 0.8 + y * 1.05) * 2.1 + 0.3, w * 1.7) * m2]; };
+  const crista = (n, l) => lim((1 - Math.abs(n - 0.5) * 2 - l) / (1 - l)), v1 = (x, y) => { const p = x * 0.9 + y * 0.44 + 9, q = y * 0.9 - x * 0.44 + 9, d = (fbm(x * 3, y * 3 + 9, 256, 3) - 0.5) * 0.12, m = lim((fbm(p * 1.1 + 11, q * 1.6, 256, 2) - 0.3) * 3.2), m2 = lim((fbm(p * 1.7, q * 2.3 + 31, 256, 2) - 0.32) * 3.4), n = fbm(p * 0.75, (q + d) * 3.4, 256, 3), n2 = fbm(p * 1.3 + 40, (q + d * 1.4) * 6.5, 256, 3); return [crista(n, 0.955) ** 1.5 * m, crista(n2, 0.95) ** 1.5 * m2, crista(n, 0.72) ** 2 * m]; };
   const f = (u, v) => {
     const a = Math.floor(u * 2), b = Math.floor(v * 2), fx = u * 2 - a, fy = v * 2 - b, bd = Math.min(fx, 1 - fx, fy, 1 - fy); if (bd < 0.0035) return [0.62, 0.61, 0.6];
-    const x = fx * 1.5 + a * 7.3 + b * 3.1, y = fy * 1.5 + b * 5.7 + a * 2.2, [r, r2] = v1(x, y), fino = Math.pow(lim((r - 0.93) / 0.07), 2) + 0.5 * Math.pow(lim((r2 - 0.93) / 0.07), 2), largo = Math.pow(lim((r - 0.4) / 0.6), 3), nuv = fbm(x * 2, y * 2, 256, 3);
-    const t = lim(forca * (0.6 * fino + 0.3 * largo) + 0.05 * nuv); return base.map((c, i) => c * (1 - t) + veio[i] * t);
+    const x = fx * 1.5 + a * 7.3 + b * 3.1, y = fy * 1.5 + b * 5.7 + a * 2.2, [r, r2, largo] = v1(x, y), fino = r + 0.55 * r2, nuv = fbm(x * 2, y * 2, 256, 3);
+    const t = lim(forca * (0.55 * fino + 0.22 * largo) + 0.05 * nuv); return base.map((c, i) => c * (1 - t) + veio[i] * t);
   };
   return new THREE.MeshStandardMaterial({ roughness: 0.16, map: campo(N, N, f, true), envMapIntensity: 1.2 });
 });
