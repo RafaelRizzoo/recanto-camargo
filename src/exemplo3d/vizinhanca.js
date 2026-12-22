@@ -61,7 +61,7 @@ function casaRua(g, o) {
   if (o.recuo) {
     const alto = 1.75, mu = mat(o.muro || cor), pw = 2.5; caixa(g, w - pw - 1.1, alto, 0.15, -w / 2 + (w - pw - 1.1) / 2, alto / 2, -0.08, mu); caixa(g, w - pw - 1.1, 0.06, 0.24, -w / 2 + (w - pw - 1.1) / 2, alto + 0.03, -0.08, concreto()); [w / 2 - pw - 1.05, w / 2 - pw - 0.08, w / 2 - 0.1].forEach((x) => { caixa(g, 0.2, alto + 0.35, 0.2, x, (alto + 0.35) / 2, -0.08, mu); caixa(g, 0.28, 0.06, 0.28, x, alto + 0.38, -0.08, concreto()); });
     portao(g, w / 2 - pw / 2 - 0.1, -0.08, pw - 0.2, 1.95, o.ferro || 0x4a2f28); portao(g, w / 2 - pw - 0.56, -0.08, 0.8, 1.95, o.ferro || 0x4a2f28);
-    arbusto(g, -w / 2 + 1.0, 0.95, -0.95, 0.85, 0x4c8a3a, 170); arbusto(g, -w / 2 + 2.2, 0.9, -1.0, 0.7, 0x6a9a3f, 130, 0xc04a7c); for (let i = 0; i < 9; i++) hera(g, -w / 2 + 0.4 + i * 0.24, alto + 0.08, 0.0, 0.35 + rnd() * 0.5, 0, 1, 0x4c8a3a, 0.09);
+    arbusto(g, -w / 2 + 1.0, 1.35, -0.95, 0.85, 0x4c8a3a, 420); arbusto(g, -w / 2 + 2.2, 1.45, -1.0, 0.72, 0x6a9a3f, 340, 0xc04a7c); for (let i = 0; i < 9; i++) hera(g, -w / 2 + 0.4 + i * 0.24, alto + 0.08, 0.0, 0.35 + rnd() * 0.5, 0, 1, 0x4c8a3a, 0.09);
   }
   if (o.toldo) { const L = w * 0.62, tx = textura(256, 64, (c2) => { for (let i = 0; i < 8; i++) { c2.fillStyle = i % 2 ? "#e9e4d8" : o.toldo; c2.fillRect(i * 32, 0, 32, 64); } }), mt = new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide, roughness: 0.9 }); malha(g, superficie(24, 4, (u, v) => [-w * 0.17 + (u - 0.5) * L, 3.02 - v * 0.55 - Math.sin(v * 3.14) * 0.04, 0.04 + v * 1.15]), mt); malha(g, superficie(48, 2, (u, v) => [-w * 0.17 + (u - 0.5) * L, 2.47 - v * (0.16 + 0.05 * Math.abs(Math.sin(u * 25.1))), 1.19]), mt); [-1, 1].forEach((k) => tubo(g, [[-w * 0.17 + k * L * 0.48, 2.3, 0.04], [-w * 0.17 + k * L * 0.48, 2.47, 1.17]], 0.014, cromado())); }
   if (o.vasos) o.vasos.forEach(([x, r, c2, t]) => { vaso(g, x, r * 0.75, 0.34, r, 0xa5573a, "barro"); planta(g, x, r * 1.3, 0.34, r * 2.6, c2, 40, 0.5, t); });
@@ -76,7 +76,7 @@ function sobradoAntigo(g, w) {
   grupo(g, 0, 0, -0.9, 0, (t) => { telhado(t, w, p, 5.85, 1.0, "velha", 1.25); }); oitaoRecuado(g, w, p, 5.85, 1.0, cinza, -0.9);
   // grade marrom com barras cruzadas na divisa com a calçada
   const f = mat(marrom, { roughness: 0.6 }), n = 5; caixa(g, w - 0.1, 0.05, 0.05, 0, 1.35, 0.1, f); caixa(g, w - 0.1, 0.05, 0.05, 0, 0.14, 0.1, f); for (let i = 0; i <= n; i++) caixa(g, 0.05, 1.4, 0.05, -w / 2 + 0.05 + ((w - 0.1) * i) / n, 0.7, 0.1, f);
-  for (let i = 0; i < n * 3; i++) { const l = (w - 0.1) / n / 3, x = -w / 2 + 0.05 + (i + 0.5) * l, d = caixa(g, 0.022, Math.hypot(1.18, l), 0.022, x, 0.745, 0.1, f); d.rotation.z = Math.atan2(l, 1.18) * (i % 2 ? 1 : -1); }
+  for (let i = 0; i < n * 3; i++) { const l = (w - 0.1) / n / 3, x = -w / 2 + 0.05 + (i + 0.5) * l, d = caixa(g, 0.022, Math.hypot(1.18, l), 0.022, x, 0.745, 0.1, f); d.rotation.z = Math.atan2(l, 1.18) * (Math.floor(i / 3) % 2 ? 1 : -1); }
   [[-w * 0.4, 0.2, 0x5a8a3d, "comum"], [w * 0.05, 0.17, 0x7d8a45, "fina"], [w * 0.42, 0.22, 0x3f7f35, "larga"]].forEach(([x, r, c, t]) => { vaso(g, x, r * 0.75, -0.55, r, 0xa5573a, "barro"); planta(g, x, r * 1.3, -0.55, r * 2.8, c, 40, 0.5, t); });
 }
 const oitaoRecuado = (g, w, p, H, alt, m, z) => { const t = new THREE.Group(); oitao(t, w, p, H, alt, m); [...t.children].forEach((c) => { c.position.z += z; g.add(c); }); };
@@ -91,7 +91,7 @@ export const cabo = (g, a, b, cai = 0.5, r = 0.009) => { const p = []; for (let 
 
 function arvore(g, x, z, alt, cor, cheia = 1, flor) {
   const tr = mat(0x5e4a3a, { roughness: 1, tipo: "areia" }), topo = alt * 0.5; tubo(g, [[x, 0, z], [x + 0.06, topo * 0.5, z + 0.03], [x - 0.04, topo, z], [x, alt * 0.72, z]], 0.11, tr, 12); cone(g, 0.2, 0.11, 0.4, x, 0.2, z, tr);
-  const r = alt * 0.24; for (let i = 0; i < 7; i++) { const a = i * 2.4, d = i ? r * 0.95 : 0, bx = x + Math.cos(a) * d, bz = z + Math.sin(a) * d, by = alt * 0.7 + (i ? ((i % 3) - 0.8) * r * 0.5 : r * 0.75); if (i) tubo(g, [[x, topo * 0.95, z], [(x + bx) / 2, (topo + by) / 2 + 0.1, (z + bz) / 2], [bx, by, bz]], 0.045, tr, 6); arbusto(g, bx, by, bz, r * (0.85 + rnd() * 0.3), cor, Math.round(190 * cheia), flor); }
+  const r = alt * 0.24; for (let i = 0; i < 7; i++) { const a = i * 2.4, d = i ? r * 0.95 : 0, bx = x + Math.cos(a) * d, bz = z + Math.sin(a) * d, by = alt * 0.7 + (i ? ((i % 3) - 0.8) * r * 0.5 : r * 0.75); if (i) tubo(g, [[x, topo * 0.95, z], [(x + bx) / 2, (topo + by) / 2 + 0.1, (z + bz) / 2], [bx, by, bz]], 0.045, tr, 6); arbusto(g, bx, by, bz, r * (0.85 + rnd() * 0.3), cor, Math.round(420 * cheia), flor); }
 }
 // carro popular de quatro portas, de lado para a rua (comprimento em x)
 function carro(g, x, z, cor, rot = 0) {
@@ -135,13 +135,13 @@ export function bairro(a, b, casa, celular) {
   const chao = malha(g, new THREE.PlaneGeometry(130, 60), mat(0x7d7f6c, { tipo: "mata" }), 0, -0.3, -29); chao.rotation.x = -Math.PI / 2; chao.castShadow = false; torno(g, [[0, 0], [0.34, 0], [0.36, 0.01], [0.3, 0.014], [0, 0.014]], a + 0.4, -0.148, 5.0, grafite(), 28); caixa(g, 0.7, 0.02, 0.3, b + 1.5, -0.14, 2.32, grafite());
 
   // postes e fios: a rede atravessa a rua longe da fachada, para não cortar a vista da casa
-  const px = a - 7.1, py = a - 36; poste(g, px, 1.55); poste(g, py, 1.55, false); poste(g, b + 21, 1.55); poste(g, b + 50, 1.55, false);
+  const px = a - 12.6, py = a - 36; poste(g, px, 1.55); poste(g, py, 1.55, false); poste(g, b + 21, 1.55); poste(g, b + 50, 1.55, false);
   [7.9, 7.1].forEach((y) => [-0.65, -0.25, 0.25, 0.65].forEach((d) => { cabo(g, [px, y + 0.2, 1.55 + d], [py, y + 0.2, 1.55 + d], 0.7); cabo(g, [b + 21, y + 0.2, 1.55 + d], [b + 50, y + 0.2, 1.55 + d], 0.7); }));
   if (casa === 2) [[6.7, -2.62, 5.75], [6.55, -2.6, 5.35], [6.4, -2.62, 5.2]].forEach(([y, x, yy], i) => cabo(g, [px, y, 1.5], [x, yy, 0.03], 0.35 + i * 0.12, 0.007)); else cabo(g, [px, 6.6, 1.5], [a + 0.1, 3.5, 0.03], 0.5, 0.007);
-  cabo(g, [px, 6.5, 1.5], [px + 3.4, 5.2, -0.7], 0.3, 0.007);
+  cabo(g, [px, 6.5, 1.5], [px + 4.4, 4.6, -3.1], 0.3, 0.007);
 
   const ch = celular ? 0.55 : 1; arvore(g, a - 15.4, 1.35, 4.8, 0x4d7f35, ch); arvore(g, b + 13.4, 1.4, 4.4, 0x5f8f3b, ch, 0xb14f8f); arvore(g, b + 27, 1.4, 5.2, 0x477a35, ch * 0.7); arvore(g, a - 27, 1.4, 5, 0x5b8a3a, ch * 0.7);
-  carro(g, a - 10.6, 3.35, 0x9a2f2a, Math.PI); carro(g, b + 8.3, 3.35, 0xb9bec4, 0); carro(g, b + 17.6, 3.35, 0x2f4a66, 0); lixeiraRua(g, b + 6.0, 1.6);
+  carro(g, a - 9.9, 3.35, 0x9a2f2a, Math.PI); carro(g, b + 8.3, 3.35, 0xb9bec4, 0); carro(g, b + 17.6, 3.35, 0x2f4a66, 0); lixeiraRua(g, b + 6.0, 1.6);
 
   // lado oposto: só aparece quando a câmera já passou dele
   for (let x = -46, i = 0; x < 46; i++) { const w = 5.8 + ((i * 5) % 4) * 0.7; casaLonge(frente, x + w / 2, 11.3, w, 9, 1 + ((i * 2 + 1) % 3 === 0 ? 1 : 0), corCasa(i * 3 + 1), ["barro", "laje", "barro", "fibro"][i % 4], Math.PI); x += w + 0.15; }

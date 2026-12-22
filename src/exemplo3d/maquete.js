@@ -121,11 +121,11 @@ export function recanto1(celular) {
   caixa(g, 0.07, 2.2, 0.2, 0.7, 1.1, 0, escuro); caixa(g, 0.07, 2.2, 0.2, 1.68, 1.1, 0, escuro); caixa(g, 1.05, 0.07, 0.2, 1.19, 2.18, 0, escuro);
   const porta = new THREE.Group(); porta.position.set(1.64, 0, -0.04);
   caixa(porta, 0.9, 2.12, 0.045, -0.45, 1.07, 0, escuro);
-  const metal = MT.cromo(); [0.55, 1.3].forEach((y) => [-0.67, -0.23].forEach((x) => { if (y < 1) { caixa(porta, 0.34, 0.78, 0.012, x, y, 0.026, escuro); caixa(porta, 0.26, 0.7, 0.012, x, y, 0.032, escuro); } }));
+  const metal = MT.cromo();
   caixa(porta, 0.035, 0.2, 0.03, -0.83, 1.05, 0.035, metal); tubo(porta, [[-0.83, 1.08, 0.04], [-0.83, 1.08, 0.085], [-0.71, 1.08, 0.09]], 0.009, metal);
   caixa(porta, 0.22, 0.27, 0.012, -0.45, 1.8, 0.03, mat(0x35313a)); { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.26), new THREE.MeshStandardMaterial({ roughness: 0.7, map: textura(210, 260, (c) => { c.fillStyle = "#322d38"; c.fillRect(0, 0, 210, 260); c.textAlign = "center"; c.font = "italic 30px Georgia"; [["Ao entrar,", "#e8d44a", 50], ["Deus abençoe.", "#e07ab8", 88], ["Ao sair,", "#f08a3a", 160], ["Deus acompanhe.", "#e0503a", 198]].forEach(([a, b, y]) => { c.fillStyle = b; c.fillText(a, 105, y, 196); }); }) })); p.position.set(-0.45, 1.8, 0.0365); porta.add(p); } g.add(porta);
 
-  const num = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.2), new THREE.MeshBasicMaterial({ transparent: true, map: textura(256, 196, (c) => { c.fillStyle = "#ffe08a"; c.font = "italic 170px Georgia"; c.textAlign = "center"; c.fillText("76", 128, 150); }) }));
+  const num = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.26), new THREE.MeshBasicMaterial({ transparent: true, map: textura(256, 196, (c) => { c.font = "italic bold 170px Georgia"; c.textAlign = "center"; c.fillStyle = "rgba(70,40,10,.55)"; c.fillText("76", 133, 157); c.fillStyle = "#ffd348"; c.fillText("76", 128, 150); }) }));
   num.position.set(0.36, 2.2, 0.02); g.add(num);
 
   // banco, tapete, plantas, treliças e luminária que aparecem na foto

@@ -62,7 +62,7 @@ const CAM_R2 = [
 const FIM_R2 = [[0, 4.4, 1.8, 13.4, -2.4, 4.9, 0], [2.4, 5.0, 1.7, 15.8, -2.8, 4.9, 0]];
 const CAM_R1 = [
   // entrada e sala
-  [0, -2.6, 1.7, 11.6, 0.5, 1.95, 3.4], [0.9, -0.9, 1.66, 8.6, 0.4, 1.7, 2], [1.7, 0.62, 1.62, 3.3, 0.9, 1.45, 0], [2.4, 1.38, 1.58, 0.7, 1.35, 1.45, -2], [3.1, 1.37, 1.6, -0.45, 0.2, 1.3, -2.2], [3.8, 1.3, 1.65, -0.75, -1.2, 1.15, -2.2], [4.4, 1.25, 1.65, -0.85, -1.3, 1.15, -2.2],
+  [0, -1.6, 1.7, 12.6, -2.2, 2.1, 3.4], [0.9, -0.6, 1.66, 8.8, -0.1, 1.75, 2], [1.7, 0.62, 1.62, 3.3, 0.9, 1.45, 0], [2.4, 1.38, 1.58, 0.7, 1.35, 1.45, -2], [3.1, 1.37, 1.6, -0.45, 0.2, 1.3, -2.2], [3.8, 1.3, 1.65, -0.75, -1.2, 1.15, -2.2], [4.4, 1.25, 1.65, -0.85, -1.3, 1.15, -2.2],
   // corredor e quarto 1: primeiro a cama de solteiro, depois a de casal e a janela do jardim
   [5.1, 1.42, 1.6, -2.0, 1.4, 1.45, -6.0], [5.7, 1.52, 1.6, -3.75, 0.4, 1.35, -5.1], [6.3, 1.2, 1.62, -4.55, -1.2, 0.95, -4.55], [6.9, 0.62, 1.72, -4.7, -1.6, 0.8, -4.1], [7.3, 0.6, 1.72, -4.5, -1.6, 0.85, -5.2], [7.7, 0.62, 1.7, -4.45, -1.4, 0.95, -6.3],
   // banheiro
@@ -77,7 +77,7 @@ const CAM_R1 = [
   // área gourmet e churrasqueira
   [20.7, 1.5, 1.72, -15.2, 0.0, 0.95, -17.2], [21.3, 1.45, 1.74, -15.15, 0.1, 0.95, -17.3], [22.1, 0.75, 1.55, -15.65, 1.4, 1.25, -17.7], [23.2, 0.72, 1.62, -15.75, 1.42, 1.4, -17.7],
 ];
-const FIM_R1 = [[0, 0.1, 1.62, 6.4, 0.5, 1.7, 0], [2.4, -1.9, 1.7, 10.6, 0.4, 1.9, 3.4]];
+const FIM_R1 = [[0, 0.1, 1.62, 6.4, 0.5, 1.7, 0], [2.4, -1.4, 1.7, 12.0, -2.2, 2.05, 3.4]];
 // trechos do passeio: [início, nome, foto real do mesmo lugar]
 const TRECHOS_R2 = [[0, "Fachada"], [2.3, "Entrada"], [5.6, "Banheiro da sala", r2banho1], [7.25, "Sala", r2sala], [8.7, "Cozinha", r2cozinha], [10.4, "Pia e fogão", r2fogao], [11.8, "Escada para o 2º andar"], [15.3, "Escada caracol", r2escada],
   [16.7, "Quarto 1", r2quarto1, "Foto antiga, camas em outra posição"], [18.45, "Banheiro do quarto 1", r2banhoQ1], [19.5, "2º andar"], [20.3, "Quarto 2", r2quarto2], [21.8, "Banheiro do quarto 2", r2banhoQ2], [22.8, "2º andar"], [24.3, "Subida ao 3º andar"],
@@ -87,7 +87,7 @@ const TRECHOS_R1 = [[0, "Entrada", r1entrada], [2.7, "Sala de estar", r1sala], [
 const MOMENTOS = CASA === 1 ? CAM_R1 : CAM_R2, TRECHOS = CASA === 1 ? TRECHOS_R1 : TRECHOS_R2, passeio = trilhaCamera(MOMENTOS, 46), fim = trilhaCamera(CASA === 1 ? FIM_R1 : FIM_R2, 46);
 const K = passeio.total, T = K + 2.4; // K: volta à entrada para encerrar
 $("rolagem").style.height = `${Math.round(T * 78 + 100)}vh`;
-const TAGS = (CASA === 1 ? [["Entrada, nº 76", 1.38, 2.0, 0.05, 0.4, 1.9]] : [["Entrada do Recanto 2", -1.75, 2.75, 0, 1.75, 2.9], ["Santuário Nacional", 36, 24, -40, 32.5, 33.5]]).map(([txt, x, y, z, a, b]) => { const d = document.createElement("div"); d.className = "tag"; d.innerHTML = `<span>${txt}</span><i></i><b></b>`; $("tags").appendChild(d); return { d, p: new THREE.Vector3(x, y, z), a, b }; });
+const TAGS = (CASA === 1 ? [["Entrada, nº 76", 1.38, 2.0, 0.05, 0.4, 1.9]] : [["Entrada do Recanto 2", -1.75, 2.75, 0, 1.75, 2.9], ["Santuário Nacional", 36, 27.2, -40, 32.5, 33.5]]).map(([txt, x, y, z, a, b]) => { const d = document.createElement("div"); d.className = "tag"; d.innerHTML = `<span>${txt}</span><i></i><b></b>`; $("tags").appendChild(d); return { d, p: new THREE.Vector3(x, y, z), a, b }; });
 
 $("marca").href = import.meta.env.BASE_URL; $("reservar").href = import.meta.env.BASE_URL + "#/reserva";
 $("rever").addEventListener("click", (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: "auto" }); });

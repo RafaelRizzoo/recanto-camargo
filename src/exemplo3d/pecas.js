@@ -57,7 +57,7 @@ export function planta(g, x, y, z, r, cor, n = 46, cai = 0, tipo = "comum") {
 // copa densa: folhas espalhadas na casca de uma bola, mais escuras por dentro
 export function arbusto(g, x, y, z, r, cor, n = 180, flor) {
   const f = [], q = [], b = malha(g, new THREE.IcosahedronGeometry(r * 0.72, 2), miolo, x, y, z); b.scale.y = 0.82;
-  for (let i = 0; i < n; i++) { const o = new THREE.Object3D(), a = i * 2.39996, h = 1 - (2 * (i + 0.5)) / n, k = Math.sqrt(1 - h * h), d = r * (0.66 + rnd() * 0.36); o.position.set(x + Math.cos(a) * k * d, y + h * d * 0.85, z + Math.sin(a) * k * d); o.rotation.set((rnd() - 0.5) * 2, -a + (rnd() - 0.5) * 1.4, -0.4 - rnd() * 1.6, "YXZ"); o.scale.setScalar(r * (0.26 + rnd() * 0.16)); (flor && rnd() > 0.72 ? q : f).push(o); }
+  for (let i = 0; i < n; i++) { const o = new THREE.Object3D(), a = i * 2.39996, h = 1 - (2 * (i + 0.5)) / n, k = Math.sqrt(1 - h * h), d = r * (0.66 + rnd() * 0.36); o.position.set(x + Math.cos(a) * k * d, y + h * d * 0.85, z + Math.sin(a) * k * d); o.rotation.set((rnd() - 0.5) * 2, -a + (rnd() - 0.5) * 1.4, -0.4 - rnd() * 1.6, "YXZ"); o.scale.setScalar(r * (0.17 + rnd() * 0.11)); (flor && rnd() > 0.72 ? q : f).push(o); }
   folhagem(g, FOLHA.copa, f, cor); if (q.length) folhagem(g, FOLHA.copa, q, flor);
 }
 // ramo de hera pendurado: nx, nz é a direção para onde as folhas olham

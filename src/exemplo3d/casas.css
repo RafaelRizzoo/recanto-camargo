@@ -49,3 +49,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .escolha nav span{opacity:.85}
 .escolha nav a:hover strong{color:var(--acc)}
 @media (max-width:620px){.escolha nav{grid-template-columns:1fr}}
+/* escurece de leve atrás do título, para ler bem sobre as paredes claras */
+#palco header,#marca,#tipo{position:relative;z-index:3}
+.texto{isolation:isolate}
+.texto::before{content:"";position:absolute;z-index:-1;inset:-70vh -45% -80vh -30vw;background:linear-gradient(90deg,rgba(12,16,34,.62) 25%,rgba(12,16,34,.34) 58%,transparent);pointer-events:none}
