@@ -152,6 +152,8 @@ export function bairro(a, b, casa, celular) {
   for (let x = -46, i = 0; x < 46; i++) { const w = 5.8 + ((i * 5) % 4) * 0.7; casaLonge(frente, x + w / 2, 11.3, w, 9, 1 + ((i * 2 + 1) % 3 === 0 ? 1 : 0), corCasa(i * 3 + 1), ["barro", "laje", "barro", "fibro"][i % 4], Math.PI); x += w + 0.15; }
   arvore(frente, -9.5, 10.2, 4.6, 0x55873a, ch); arvore(frente, 8.6, 10.2, 5, 0x4a7d36, ch, 0xd9a92e); carro(frente, -3.6, 7.9, 0xe4e4e0, 0); carro(frente, 12.5, 7.9, 0x3a3d42, 0); poste(frente, 3.4, 10.0, false); poste(frente, -26, 10.0, false); [7.9, 7.1].forEach((y) => [-0.65, 0.25, 0.65].forEach((d) => cabo(frente, [3.4, y + 0.2, 10 + d], [-26, y + 0.2, 10 + d], 0.7)));
   serra(frente, 175, 25, 0.02, 3.12, 2.2, 0x8fa3ab); serra(frente, 135, 15, -0.02, 3.16, 5.1, 0x6f8a68); { const c = malha(frente, new THREE.PlaneGeometry(300, 150), mat(0x77806a, { tipo: "mata" }), 0, -0.35, 86); c.rotation.x = -Math.PI / 2; c.castShadow = false; }
+  // telhados do outro lado da rua, vistos do terraço e das sacadas
+  { const longe = new THREE.Group(); for (let l = 0, i = 0; l < (celular ? 3 : 5); l++) for (let x = -52 + (l % 2) * 4; x < 52; i++) { const w = 6.5 + ((i * 7) % 5) * 0.8; casaLonge(longe, x + w / 2, -(27 + l * 10), w, 7.5, 1 + ((i * 5 + l) % 4 === 0 ? 1 : 0), corCasa(i * 3 + l + 1), ["barro", "fibro", "barro", "laje", "velha"][(i + l * 2) % 5]); x += w + 0.5 + (i % 5 === 4 ? 2.5 : 0); } longe.rotation.y = Math.PI; frente.add(longe); longe.traverse((m) => { m.castShadow = false; }); }
   serra(g, 150, 17, -0.75, 0.7, 0.7, 0x6f8a68); serra(g, 150, 16, 2.45, 3.9, 4.2, 0x6f8a68);
   frente.children.forEach((m) => { m.castShadow = false; });
   return { g, frente };
