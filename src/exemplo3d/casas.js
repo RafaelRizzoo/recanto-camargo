@@ -62,7 +62,7 @@ const CAM_R2 = [
 const FIM_R2 = [[0, 4.4, 1.8, 13.4, -2.4, 4.9, 0], [2.4, 5.0, 1.7, 15.8, -2.8, 4.9, 0]];
 const CAM_R1 = [
   // entrada e sala
-  [0, 0.2, 1.62, 3.55, 0.35, 1.45, 0], [1.2, 0.55, 1.62, 2.6, 0.9, 1.4, 0], [2.4, 1.38, 1.58, 0.7, 1.35, 1.45, -2], [3.1, 1.37, 1.6, -0.45, 0.2, 1.3, -2.2], [3.8, 1.3, 1.65, -0.75, -1.2, 1.15, -2.2], [4.4, 1.25, 1.65, -0.85, -1.3, 1.15, -2.2],
+  [0, -2.6, 1.7, 11.6, 0.5, 1.95, 3.4], [0.9, -0.9, 1.66, 8.6, 0.4, 1.7, 2], [1.7, 0.62, 1.62, 3.3, 0.9, 1.45, 0], [2.4, 1.38, 1.58, 0.7, 1.35, 1.45, -2], [3.1, 1.37, 1.6, -0.45, 0.2, 1.3, -2.2], [3.8, 1.3, 1.65, -0.75, -1.2, 1.15, -2.2], [4.4, 1.25, 1.65, -0.85, -1.3, 1.15, -2.2],
   // corredor e quarto 1: primeiro a cama de solteiro, depois a de casal e a janela do jardim
   [5.1, 1.42, 1.6, -2.0, 1.4, 1.45, -6.0], [5.7, 1.52, 1.6, -3.75, 0.4, 1.35, -5.1], [6.3, 1.2, 1.62, -4.55, -1.2, 0.95, -4.55], [6.9, 0.62, 1.72, -4.7, -1.6, 0.8, -4.1], [7.3, 0.6, 1.72, -4.5, -1.6, 0.85, -5.2], [7.7, 0.62, 1.7, -4.45, -1.4, 0.95, -6.3],
   // banheiro
@@ -77,7 +77,7 @@ const CAM_R1 = [
   // área gourmet e churrasqueira
   [20.7, 1.5, 1.72, -15.2, 0.0, 0.95, -17.2], [21.3, 1.45, 1.74, -15.15, 0.1, 0.95, -17.3], [22.1, 0.75, 1.55, -15.65, 1.4, 1.25, -17.7], [23.2, 0.72, 1.62, -15.75, 1.42, 1.4, -17.7],
 ];
-const FIM_R1 = [[0, 0.45, 1.62, 2.9, 0.62, 1.5, 0], [2.4, 0.2, 1.62, 3.55, 0.35, 1.5, 0]];
+const FIM_R1 = [[0, 0.1, 1.62, 6.4, 0.5, 1.7, 0], [2.4, -1.9, 1.7, 10.6, 0.4, 1.9, 3.4]];
 // trechos do passeio: [início, nome, foto real do mesmo lugar]
 const TRECHOS_R2 = [[0, "Fachada"], [2.3, "Entrada"], [5.6, "Banheiro da sala", r2banho1], [7.25, "Sala", r2sala], [8.7, "Cozinha", r2cozinha], [10.4, "Pia e fogão", r2fogao], [11.8, "Escada para o 2º andar"], [15.3, "Escada caracol", r2escada],
   [16.7, "Quarto 1", r2quarto1, "Foto antiga, camas em outra posição"], [18.45, "Banheiro do quarto 1", r2banhoQ1], [19.5, "2º andar"], [20.3, "Quarto 2", r2quarto2], [21.8, "Banheiro do quarto 2", r2banhoQ2], [22.8, "2º andar"], [24.3, "Subida ao 3º andar"],
@@ -130,14 +130,15 @@ function render(t) {
   // na volta à entrada a imagem escurece e clareia, para não haver um corte seco
   const escuro = lim(Math.abs(t - K) / 0.4);
   if (R) {
-    const c = final ? fim.camera(t - K) : passeio.camera(t), aberta = CASA === 2 && (u < 1.8 || final);
+    const c = final ? fim.camera(t - K) : passeio.camera(t), aberta = CASA === 2 && (u < 1.8 || final), nasRuas = c[2] > (CASA === 1 ? 11 : 8);
     if (retrato && aberta) { const k = u < 1.8 ? 1 - rampa(u, 0.8, 1.8) : 1; c[2] += 4 * k; c[3] += (0 - c[3]) * k; c[4] += 1.6 * k; c[0] *= 1 - 0.6 * k; }
     camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]);
-    const base = retrato ? 66 : camera.aspect < 1.25 ? 54 : 45, dentro = CASA === 1 ? 1 : final ? 0 : rampa(u, 2.6, 3.6) * (1 - rampa(u, 32.0, 32.7));
+    const base = retrato ? 66 : camera.aspect < 1.25 ? 54 : 45, dentro = CASA === 1 ? (final ? 0 : rampa(u, 0.9, 2.2)) : final ? 0 : rampa(u, 2.6, 3.6) * (1 - rampa(u, 32.0, 32.7));
     camera.fov = base + (Math.max(base, retrato ? 78 : 64) - base) * dentro; camera.updateProjectionMatrix();
     ceu.noite(noite); sol.intensity = 3.4 - 3.1 * noite; sol.color.set(noite ? 0x8fa6e0 : 0xffcfa0); hemi.intensity = 0.75 - 0.5 * noite; cena.environmentIntensity = (0.5 - 0.1 * dentro) * (1 - 0.65 * noite);
     if (casa.iluminar(c[0], c[1], c[2])) R.shadowMap.needsUpdate = true;
-    if (CASA === 1) casa.abrir(final ? 0 : rampa(u, 1.3, 2.2));
+    casa.bairro.frente.visible = !nasRuas;
+    if (CASA === 1) { casa.abrir(final ? 0 : rampa(u, 1.5, 2.3)); casa.noite(noite); casa.bairro.g.visible = u < 4.6 || final; if (u > 4.6) casa.bairro.frente.visible = false; }
     else {
       casa.abrir(final || u > 16 ? 0 : rampa(u, 2.6, 3.4)); casa.noite(noite);
       // só os andares que podem aparecer; ao refazer a sombra do sol, a casa inteira entra

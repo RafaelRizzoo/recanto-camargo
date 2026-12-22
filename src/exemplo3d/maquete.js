@@ -7,6 +7,7 @@ import { M as MT, mesaTorneada } from "./moveis.js";
 import { interiorRecanto2, LUZES_1 } from "./interior2.js";
 import { interiorRecanto1, gourmetRecanto1, marmore, LUZES_R1 } from "./interior1.js";
 import { segundoAndar, terceiroAndar, vista, LUZES_23 } from "./andares.js";
+import { bairro, noiteNaRua } from "./vizinhanca.js";
 
 export const MEDIDAS = {
   r2: { largura: 5.3, altura: 10.35, recuo: 1.35, piso1: 3.4, topo1: 5.9, piso2: 6.5, topo2: 8.9 },
@@ -93,17 +94,10 @@ export function recanto2(celular) {
   for (let i = 0; i < 5; i++) hera(g, -0.55 + (i - 2) * 0.05, 5.3 - (i % 2) * 0.08, -P + 0.07, 0.8 + ((i * 3) % 4) * 0.12, 0, 1, 0x3f6b45, 0.075); vaso(g, -0.55, 5.32, -P + 0.12, 0.09, 0x4a3a30, "barro");
   vaso(g, 2.0, M.piso1 + 0.17, -0.5, 0.18, 0x5a4334, "barro"); planta(g, 2.0, M.piso1 + 0.27, -0.5, 0.66, 0x7d7a45, 60, 0.3, "fina"); planta(g, 2.0, M.piso1 + 0.27, -0.5, 0.45, 0x5a8a3d, 30, 0.6);
 
-  // entorno neutro: só volumes, sem detalhar as casas vizinhas
-  const viz = mat(0xa9a3ab), viz2 = mat(0x97939f);
-  caixa(g, 5.2, 7.0, 12, -5.35, 3.5, -6.5, viz); caixa(g, 5.6, 6.2, 12, -10.8, 3.1, -6.6, viz2);
-  caixa(g, 8, 3.3, 12, 6.75, 1.65, -6.4, viz); caixa(g, 8, 3.8, 12, 14.9, 1.9, -6.6, viz2);
-  const paver = tijolos(["#8b888c", "#959094", "#7f7c80", "#9b969a"], "#67646a", { nx: 4, ny: 8, gx: 0.03, gy: 0.05, relevo: 0.01 }); paver.map.repeat.set(70, 50); paver.bumpMap.repeat.set(70, 50);
-  const rua = new THREE.Mesh(new THREE.PlaneGeometry(70, 50), paver);
-  rua.rotation.x = -Math.PI / 2; rua.position.set(0, -0.14, 15); rua.receiveShadow = true; g.add(rua);
-  caixa(g, 60, 0.14, 5, 0, -0.075, -0.3, mat(0xb5b0ac));
-
-  juntar(g);
-  return { grupo: g, andar, vista: longe, iluminar, abrir: (k) => { porta.rotation.y = -1.5 * k; }, noite: (k) => { luzes.slice(1).forEach((l) => { l.intensity = 5 + 6 * k; }); } };
+  // rua e vizinhança genéricas
+  const viz = bairro(-L, L, 2, celular); [viz.g, viz.frente].forEach((v) => { juntar(v); });
+  juntar(g); g.add(viz.g, viz.frente);
+  return { grupo: g, andar, vista: longe, bairro: viz, iluminar, abrir: (k) => { porta.rotation.y = -1.5 * k; }, noite: (k) => { luzes.slice(1).forEach((l) => { l.intensity = 5 + 6 * k; }); noiteNaRua(k); } };
 }
 
 export function recanto1(celular) {
@@ -152,5 +146,9 @@ export function recanto1(celular) {
 
   juntar(g);
   const dentro = [interiorRecanto1, gourmetRecanto1].map((f) => { const p = new THREE.Group(); f(p); juntar(p); casa.add(p); return p; });
-  return { grupo: casa, dentro, iluminar: lampadas(casa, LUZES_R1, celular), abrir: (k) => { porta.rotation.y = -1.45 * k; } };
+  // frente vista da rua: parede lisa e neutra, porque ainda não há foto atual do Recanto 1 visto da calçada
+  const rua = new THREE.Group(), viz = bairro(-2.5, 2.45, 1, celular); rua.position.z = F;
+  const nossa = new THREE.Group(); caixa(nossa, 0.94, H + 0.75, 0.2, -2.03, (H + 0.75) / 2, -0.1, claro); caixa(nossa, 0.45, H + 0.75, 0.2, 2.225, (H + 0.75) / 2, -0.1, claro); caixa(nossa, 4.95, 0.75, 0.2, -0.025, H + 0.375, -0.1, claro); caixa(nossa, 5.05, 0.07, 0.32, -0.025, H + 0.78, -0.1, mat(0xb9b4ab, { tipo: "cimento", roughness: 1 }));
+  [viz.g, viz.frente, nossa].forEach((v) => { juntar(v); rua.add(v); }); casa.add(rua);
+  return { grupo: casa, bairro: viz, noite: noiteNaRua, dentro, iluminar: lampadas(casa, LUZES_R1, celular), abrir: (k) => { porta.rotation.y = -1.45 * k; } };
 }

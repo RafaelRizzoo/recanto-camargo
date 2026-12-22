@@ -1,7 +1,8 @@
 // Recanto 2, 2º e 3º andares, a partir das plantas rascunhadas por Rizzo (sem cotas) e das fotos.
 // Mesma escala e mesmo alinhamento do 1º andar: a frente da planta é a parede da varanda.
 import * as THREE from "three";
-import { mat, malha, caixa, parede, paredeX, uvMetro, textura, planta, vaso, cortina, esquadria, rnd, bloco, cone, bola, torno, tubo, hera, grupo, acesa, assentar } from "./pecas.js";
+import { casaLonge, corCasa } from "./vizinhanca.js";
+import { mat, malha, caixa, parede, paredeX, uvMetro, textura, planta, vaso, cortina, esquadria, rnd, bloco, cone, bola, torno, tubo, hera, arbusto, grupo, acesa, assentar } from "./pecas.js";
 import { ceramica, tijolos, granitoNovo } from "./acabamento.js";
 import { loucas, chuveiro, mosaico, azulejoBege, azulejoBranco, tapeteListrado, lixeira, vidroBox } from "./banheiro.js";
 import * as V from "./moveis.js";
@@ -165,12 +166,14 @@ export function terceiroAndar(g) {
 
 // vista do terraço (foto de Rizzo): Santuário Nacional, morros e telhados, só em volumes
 export function vista() {
-  const g = new THREE.Group(), tij = new THREE.MeshStandardMaterial({ roughness: 0.95, map: textura(128, 512, (c) => { c.fillStyle = "#a9714d"; c.fillRect(0, 0, 128, 512); c.fillStyle = "#7d5038"; for (let y = 16; y < 500; y += 26) for (let x = 12; x < 120; x += 27) c.fillRect(x, y, 13, 15); }) }), claro = mat(0xc99a74), azul = mat(0x33475c), verde = mat(0x4c6b3f), verde2 = mat(0x5f7f49);
+  const g = new THREE.Group(), tij = new THREE.MeshStandardMaterial({ roughness: 0.95, map: textura(128, 512, (c) => { c.fillStyle = "#a9714d"; c.fillRect(0, 0, 128, 512); c.fillStyle = "#7d5038"; for (let y = 16; y < 500; y += 26) for (let x = 12; x < 120; x += 27) c.fillRect(x, y, 13, 15); }) }), claro = mat(0xc99a74), azul = mat(0x33475c), verde = mat(0x4c6b3f, { tipo: "mata" }), verde2 = mat(0x5f7f49, { tipo: "mata" });
   const X = 36, Z = -40; caixa(g, 4, 23, 4, X, 11.5, Z, tij); caixa(g, 4.4, 0.4, 4.4, X, 23.1, Z, claro); caixa(g, 0.12, 1.8, 0.12, X, 24.2, Z, azul); caixa(g, 0.8, 0.12, 0.12, X, 24.5, Z, azul);
   caixa(g, 13, 13, 9, X + 9, 6.5, Z - 1, claro); caixa(g, 13.2, 0.5, 9.2, X + 9, 13.2, Z - 1, azul); bola(g, X + 6, 13.4, Z - 6, 4, 4.2, 4, azul); caixa(g, 5, 10, 1, X + 13, 6, Z + 3.6, mat(0x8a5c42));
   [[70, -95, 60, 15, verde], [10, -120, 70, 17, verde], [-60, -110, 60, 14, verde2], [110, -60, 40, 13, verde2], [45, -75, 40, 9, verde]].forEach(([x, z, r, h, m]) => bola(g, x, 0, z, r, h, r * 0.4, m));
-  const cores = [0xc9c4bb, 0xb98f7d, 0xa9b7c2, 0xd6c7a9, 0x9aa79a, 0xc48e6b]; for (let i = 0; i < 46; i++) { const x = -40 + rnd() * 100, z = -16 - rnd() * 34; if (Math.abs(x) < 9 && z > -20) continue; const h = 4 + rnd() * 4.5, w = 5 + rnd() * 4; caixa(g, w, h, w, x, h / 2, z, mat(cores[i % 6])); caixa(g, w + 0.5, 0.25, w + 0.5, x, h + 0.1, z, mat(i % 2 ? 0x8a5442 : 0x77797c)); }
-  caixa(g, 8, 17, 7, 24, 8.5, -58, mat(0xc6c8c8)); const ch = new THREE.Mesh(new THREE.PlaneGeometry(260, 150), mat(0x77806a)); ch.rotation.x = -Math.PI / 2; ch.position.set(10, -0.3, -80); g.add(ch);
+  // telhados da vizinhança, em fileiras como quarteirões
+  for (let l = 0, i = 0; l < 6; l++) for (let x = -44 + (l % 2) * 3; x < 66; i++) { const w = 6 + rnd() * 3.2, z = -13.5 - l * 9.5, d = 7 + rnd() * 1.6; if (!(Math.abs(x + w / 2 - X - 5) < 13 && z < -27)) casaLonge(g, x + w / 2, z, w, d, l < 2 ? 1 + (rnd() > 0.72 ? 1 : 0) : 1 + Math.floor(rnd() * 2.2), corCasa(i * 3 + l), ["barro", "fibro", "barro", "laje", "velha"][(i + l * 2) % 5]); x += w + 0.4 + (i % 4 === 3 ? 2.6 : 0); }
+  for (let i = 0; i < 16; i++) { const x = -38 + rnd() * 84, z = -12.8 - Math.floor(rnd() * 5) * 9.5, h = 4 + rnd() * 2.5; arbusto(g, x, h * 0.75, z, 1.5 + rnd(), 0x4d7f35, 120); arbusto(g, x + 1.1, h * 0.55, z + 0.4, 1.2, 0x5b8a3a, 90); }
+  caixa(g, 8, 17, 7, 24, 8.5, -58, mat(0xc6c8c8)); const ch = new THREE.Mesh(new THREE.PlaneGeometry(260, 150), mat(0x77806a, { tipo: "mata" })); ch.rotation.x = -Math.PI / 2; ch.position.set(10, -0.3, -80); g.add(ch);
   g.children.forEach((m) => { m.castShadow = m.receiveShadow = false; }); return g;
 }
 // posição e força das luzes do 2º e do 3º andar

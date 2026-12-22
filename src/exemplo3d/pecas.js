@@ -40,7 +40,7 @@ export function tubo(g, pts, r, m, seg = 0) { const c = new THREE.CatmullRomCurv
 // folhas: lâmina curva com nervura, hera de cinco pontas e folha redonda
 const lamina = (larg, curva, dobra) => { const N = 6, f = (u, v) => { const w = Math.pow(Math.sin(Math.PI * Math.pow(v * 0.97 + 0.03, 0.75)), 0.9) * larg, s = u * 2 - 1; return [-curva * v * v + Math.abs(s) * w * dobra, v - curva * 0.35 * v * v, s * w * 0.5]; }; return superficie(2, N, f); };
 const heraForma = () => { const s = new THREE.Shape(), P = [[0, 0], [0.22, -0.16], [0.5, 0.02], [0.3, 0.26], [0.42, 0.6], [0.16, 0.56], [0, 1], [-0.16, 0.56], [-0.42, 0.6], [-0.3, 0.26], [-0.5, 0.02], [-0.22, -0.16]]; P.forEach(([a, b], i) => (i ? s.lineTo(a, b) : s.moveTo(a, b))); const g = new THREE.ShapeGeometry(s), q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, -Math.abs(q.getX(i)) * 0.25 - q.getY(i) * q.getY(i) * 0.18); g.computeVertexNormals(); return g; };
-const FOLHA = { comum: lamina(0.26, 0.42, 0.25), fina: lamina(0.1, 0.5, 0.2), larga: lamina(0.42, 0.45, 0.22), redonda: lamina(0.7, 0.3, 0.15), hera: heraForma() };
+const FOLHA = { comum: lamina(0.26, 0.42, 0.25), fina: lamina(0.1, 0.5, 0.2), larga: lamina(0.42, 0.45, 0.22), redonda: lamina(0.7, 0.3, 0.15), hera: heraForma(), copa: superficie(1, 2, (u, v) => { const s = u * 2 - 1, w = v < 0.4 ? 0.1 + v : 0.5 - (v - 0.5) * 0.98; return [-0.3 * v * v, v, s * w * 0.62]; }) };
 const folhaMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.55 }), _c = new THREE.Color();
 function folhagem(g, geo, itens, cor) {
   const inst = new THREE.InstancedMesh(geo, folhaMat, itens.length);
@@ -54,6 +54,12 @@ export function planta(g, x, y, z, r, cor, n = 46, cai = 0, tipo = "comum") {
   }
   return folhagem(g, FOLHA[tipo], itens, cor);
 }
+// copa densa: folhas espalhadas na casca de uma bola, mais escuras por dentro
+export function arbusto(g, x, y, z, r, cor, n = 180, flor) {
+  const f = [], q = [], b = malha(g, new THREE.IcosahedronGeometry(r * 0.72, 2), miolo, x, y, z); b.scale.y = 0.82;
+  for (let i = 0; i < n; i++) { const o = new THREE.Object3D(), a = i * 2.39996, h = 1 - (2 * (i + 0.5)) / n, k = Math.sqrt(1 - h * h), d = r * (0.66 + rnd() * 0.36); o.position.set(x + Math.cos(a) * k * d, y + h * d * 0.85, z + Math.sin(a) * k * d); o.rotation.set((rnd() - 0.5) * 2, -a + (rnd() - 0.5) * 1.4, -0.4 - rnd() * 1.6, "YXZ"); o.scale.setScalar(r * (0.26 + rnd() * 0.16)); (flor && rnd() > 0.72 ? q : f).push(o); }
+  folhagem(g, FOLHA.copa, f, cor); if (q.length) folhagem(g, FOLHA.copa, q, flor);
+}
 // ramo de hera pendurado: nx, nz é a direção para onde as folhas olham
 export function hera(g, x, y, z, comp, nx, nz, cor = 0x4f9443, tam = 0.05, cheio = 1) {
   const n = Math.max(3, Math.round((comp / 0.05) * cheio)), itens = [], pts = [], fase = rnd() * 6;
@@ -61,7 +67,7 @@ export function hera(g, x, y, z, comp, nx, nz, cor = 0x4f9443, tam = 0.05, cheio
   for (let i = 0; i < n; i++) { const k = (i + rnd() * 0.6) / n, s = Math.sin(k * 5 + fase) * 0.018, lado = i % 2 ? 1 : -1, o = new THREE.Object3D(), t = tam * (0.7 + rnd() * 0.6); o.position.set(x + nz * (s + lado * 0.012) + nx * 0.014, y - k * comp, z + nx * (s + lado * 0.012) + nz * 0.014); o.rotation.set((rnd() - 0.3) * 0.6, Math.atan2(nx, nz) + lado * (0.2 + rnd() * 0.4), Math.PI + lado * (0.5 + rnd() * 0.7), "YXZ"); o.scale.setScalar(t); itens.push(o); }
   const c = tubo(g, pts, 0.0025, talo); c.castShadow = false; folhagem(g, FOLHA.hera, itens, cor);
 }
-const talo = mat(0x4b5a2c, { roughness: 0.7 }), terra = mat(0x2b1d14, { roughness: 1, tipo: "areia" });
+const miolo = mat(0x26401d, { roughness: 1, tipo: "areia" }), talo = mat(0x4b5a2c, { roughness: 0.7 }), terra = mat(0x2b1d14, { roughness: 1, tipo: "areia" });
 // palmeira-ráfia: hastes com leques de folhas estreitas
 export function rafia(g, x, y, z, alt, n = 7, cor = 0x3f7f33) {
   const fibra = mat(0x4a3726, { roughness: 1, tipo: "estopa" });

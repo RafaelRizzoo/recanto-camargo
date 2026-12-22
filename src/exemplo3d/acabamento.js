@@ -34,6 +34,12 @@ const TIPOS = {
   couro: () => ({ e: [0.12, 0.12], bumpMap: campo(256, 256, (u, v) => 1 - Math.abs(fbm(u * 14, v * 14, 14, 2) - 0.5) * 2), bumpScale: 0.0018 }),
   bambu: () => ({ e: [0.5, 0.05], map: campo(256, 128, (u, v) => { const k = ruido(u * 4, v * 40, 40); return [0.78 + 0.22 * k, 0.72 + 0.26 * k, 0.62 + 0.3 * k]; }, true) }),
   barro: () => ({ e: [0.2, 0.2], map: campo(128, 128, (u, v) => 0.78 + 0.22 * fbm(u * 8, v * 8, 8, 3), true), bumpMap: campo(128, 128, (u, v) => fbm(u * 16, v * 16, 16, 2)), bumpScale: 0.0015 }),
+  // telhas: 8 canais por 4 fiadas (barro) e placa ondulada com manchas de chuva (fibro)
+  telha: () => ({ e: [1.76, 1.6], map: campo(512, 512, (u, v) => { const c = Math.floor(u * 8), l = Math.floor(v * 4), fy = v * 4 - l, on = 0.5 + 0.5 * Math.sin(u * 8 * 6.283), q = ruido(c * 3.7 + l * 11.3, l * 5.1, 256), s = lim(fy * 9), m = fbm(u * 9, v * 9, 9, 3), k = (0.62 + 0.38 * on) * (0.5 + 0.5 * s) * (0.76 + 0.3 * q) * (0.8 + 0.3 * m); return [k, k * (0.92 + 0.1 * q), k * (0.88 + 0.14 * m)].map((x) => lim(x)); }, true) }),
+  fibro: () => ({ e: [1.77, 2.4], map: campo(512, 512, (u, v) => { const on = 0.5 + 0.5 * Math.sin(u * 10 * 6.283), m = fbm(u * 6, v * 3, 3, 4), r = fbm(u * 40, v * 3 + 5, 40, 3), l = lim(v * 60) * lim((1 - v) * 60 + 0.4); return lim((0.66 + 0.34 * on) * (0.62 + 0.5 * m) * (0.78 + 0.34 * r) * (0.6 + 0.4 * l)); }, true) }),
+  cimento: () => ({ e: [1.6, 1.6], map: campo(256, 256, (u, v) => 0.68 + 0.26 * fbm(u * 6, v * 6, 6, 5) + 0.08 * ruido(u * 120, v * 120, 120), true), bumpMap: campo(256, 256, (u, v) => fbm(u * 30, v * 30, 30, 3)), bumpScale: 0.003 }),
+  calcada: () => { const j = (u, v) => { const x = (u * 4) % 1, y = (v * 4) % 1; return lim(Math.min(x, 1 - x, y, 1 - y) * 22); }; return { e: [2.4, 2.4], map: campo(512, 512, (u, v) => (0.55 + 0.45 * j(u, v)) * (0.74 + 0.2 * fbm(u * 7, v * 7, 7, 4) + 0.1 * ruido(Math.floor(u * 4) * 3.3, Math.floor(v * 4) * 7.7, 256)), true), bumpMap: campo(256, 256, (u, v) => 0.7 * j(u, v) + 0.3 * fbm(u * 40, v * 40, 40, 2)), bumpScale: 0.006 }; },
+  mata: () => ({ e: [9, 9], map: campo(512, 512, (u, v) => { const a = fbm(u * 18, v * 18, 18, 3), b = fbm(u * 5, v * 5, 5, 3), k = 0.35 + 0.75 * a * (0.5 + 0.8 * b); return [k * 0.95, k, k * 0.8].map((x) => lim(x)); }, true) }),
   trancado: () => ({ e: [0.11, 0.11], map: campo(128, 128, (u, v) => 0.5 + 0.5 * trama(8)(u, v), true), bumpMap: campo(128, 128, trama(8)), bumpScale: 0.006 }),
 };
 // tipo pedido no material, ou reboco fino para as superfícies foscas sem desenho próprio
