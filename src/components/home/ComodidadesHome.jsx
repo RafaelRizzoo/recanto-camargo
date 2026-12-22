@@ -18,9 +18,9 @@ function ComodidadesHome() {
             </li>
           ))}
         </ul>
-        <div className="rc-am rc-am-home rc-rv">
-          {comodidadesGrupos.map((g) => (
-            <div className={`rc-g rc-g-${g.id}`} key={g.id}>
+        <div className="rc-am rc-am-home">
+          {comodidadesGrupos.map((g, i) => (
+            <div className={`rc-g rc-g-${g.id} rc-rv`} style={{ "--i": i }} key={g.id}>
               <h3>
                 <i className={`bi ${g.icone} rc-g-icone`} aria-hidden="true" />
                 {t(g.titulo)}

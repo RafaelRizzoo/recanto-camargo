@@ -2,7 +2,7 @@
 :root{--rc-tint:#EAF0F7;--rc-wtint:#FFF1E8;--rc-btext:#003366;--rc-card:#fff;--rc-header-bg:rgba(250,249,246,.96);--rc-fill:#e8e4dd;--rc-u1-text:#b34700;--rc-ok:#146c2e;--rc-ok-bg:#e8f5e9;--rc-err:#b00020;--rc-err-bg:#fce8e6;--rc-err-borda:#f3b8b3;--rc-warn:#8a4b00}
 :root[data-theme="dark"]{color-scheme:dark;--rc-u2:#0F3A6B;--rc-tint:#102640;--rc-wtint:#1E1A17;--rc-btext:#8DB8F2;--rc-bg:#0B1422;--rc-card:#12233A;--rc-ink:#F2F5FA;--rc-muted:#A9B6C8;--rc-line:#243752;--rc-sh:0 1px 2px rgba(0,0,0,.5),0 10px 28px rgba(0,0,0,.45);--rc-header-bg:rgba(11,20,34,.96);--rc-fill:#1B2D47;--rc-u1-text:#ff9a57;--rc-ok:#6fd08c;--rc-ok-bg:rgba(111,208,140,.14);--rc-err:#ff8a80;--rc-err-bg:rgba(255,138,128,.14);--rc-err-borda:rgba(255,138,128,.4);--rc-warn:#ffb870}
 :root[data-theme="dark"] body{background:var(--rc-bg)}
-:root{--rc-bg:#FAF9F6;--rc-card:#fff;--rc-ink:#202020;--rc-muted:#666;--rc-line:#EAE7E2;--rc-u1:#FF751F;--rc-u2:#003366;--rc-r:20px;--rc-sh:0 1px 2px rgba(32,32,32,.05),0 8px 24px rgba(32,32,32,.06);--rc-serif:'Playfair Display',Georgia,serif;--rc-sans:'Plus Jakarta Sans',system-ui,sans-serif;--rc-logo:'Oleo Script Swash Caps',cursive}
+:root{--rc-ease:cubic-bezier(.22,1,.36,1);--rc-bg:#FAF9F6;--rc-card:#fff;--rc-ink:#202020;--rc-muted:#666;--rc-line:#EAE7E2;--rc-u1:#FF751F;--rc-u2:#003366;--rc-r:20px;--rc-sh:0 1px 2px rgba(32,32,32,.05),0 8px 24px rgba(32,32,32,.06);--rc-serif:'Playfair Display',Georgia,serif;--rc-sans:'Plus Jakarta Sans',system-ui,sans-serif;--rc-logo:'Oleo Script Swash Caps',cursive}
 .rc-home{font-family:var(--rc-sans);background:var(--rc-bg);color:var(--rc-ink);line-height:1.6;-webkit-font-smoothing:antialiased}
 :where(.rc-home) *{margin:0;box-sizing:border-box}
 :where(.rc-home) img{display:block;max-width:100%}
@@ -135,10 +135,45 @@
 .rc-book .rc-lead{margin-inline:auto}
 /* mobile bar */
 .rc-mbar{display:none}
-/* reveal */
-.rc-js .rc-rv{opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s}
-.rc-js .rc-rv.rc-on{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.rc-home *,.rc-header *{transition:none!important;animation:none!important}.rc-js .rc-rv{opacity:1;transform:none}}
+/* movimento: animações com preenchimento "backwards", para não travar o hover nem deixar transform no elemento */
+@media (prefers-reduced-motion:no-preference){
+  .rc-js .rc-rv:not(.rc-on),.rc-js .rc-cascata:not(.rc-on)>*{opacity:0}
+  .rc-js .rc-rv.rc-on{animation:rc-subir .8s var(--rc-ease) backwards;animation-delay:calc(var(--i,0)*110ms)}
+  .rc-js .rc-rv.rc-on .rc-cortina{animation:rc-cortina 1.1s var(--rc-ease) .15s backwards}
+  .rc-js .rc-rv.rc-desfoque.rc-on,.rc-js .rc-unit.rc-on .rc-ph img{animation:rc-desfoque 1.2s var(--rc-ease) backwards;animation-delay:calc(var(--i,0)*110ms)}
+  .rc-js .rc-rv.rc-cascata.rc-on{animation:none}
+  .rc-js .rc-cascata.rc-on:not(.rc-fim)>*{animation:rc-subir .8s var(--rc-ease) backwards;animation-delay:calc(var(--i,0)*90ms)}
+  .rc-js .rc-gal.rc-cascata.rc-on:not(.rc-fim)>*{animation-name:rc-desfoque;animation-duration:1.1s}
+  .rc-cascata>:nth-child(2){--i:1}
+  .rc-cascata>:nth-child(3){--i:2}
+  .rc-cascata>:nth-child(4){--i:3}
+  .rc-cascata>:nth-child(n+5){--i:4}
+  .rc-entra{animation:rc-subir .9s var(--rc-ease) backwards;animation-delay:calc(120ms + var(--i,0)*110ms)}
+  .rc-hero-foco{animation:rc-foco 1.4s var(--rc-ease) backwards}
+  .rc-btn-brilho{position:relative;overflow:hidden;isolation:isolate}
+  .rc-btn-brilho::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:rc-brilho 2.4s ease 1.2s 2}
+  .rc-btn-brilho:hover::before{animation:rc-brilho-hover 1s ease}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:991px){
+  /* em coluna, cada cartão entra sozinho na tela: sem atraso */
+  .rc-units .rc-rv,.rc-am-home .rc-rv,.rc-rev .rc-rv{--i:0!important}
+}
+@keyframes rc-subir{from{opacity:0;transform:translateY(28px)}}
+@keyframes rc-cortina{from{clip-path:inset(-.1em 100% -.2em 0)}to{clip-path:inset(-.1em 0 -.2em 0)}}
+@keyframes rc-desfoque{from{opacity:0;filter:blur(14px);transform:scale(1.03)}}
+@keyframes rc-foco{from{filter:blur(10px);transform:scale(1.04)}}
+@keyframes rc-brilho{0%{transform:translateX(-120%)}50%,100%{transform:translateX(120%)}}
+@keyframes rc-brilho-hover{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.rc-home *,.rc-header *{transition:none!important;animation:none!important}.rc-progresso{display:none}}
+/* barra de progresso de leitura */
+.rc-progresso{position:fixed;inset:0 0 auto;height:3px;z-index:60;pointer-events:none}
+.rc-progresso span{display:block;height:100%;background:var(--rc-u1);transform:scaleX(0);transform-origin:0 50%}
+/* sublinhado que cresce no menu (só na Home) */
+.rc-home-ativo .rc-links button{position:relative}
+.rc-home-ativo .rc-links button:hover{text-decoration:none}
+.rc-home-ativo .rc-links button::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:2px;background:var(--rc-u1);transform:scaleX(0);transform-origin:right;transition:transform .4s var(--rc-ease)}
+.rc-home-ativo .rc-links button:hover::after,.rc-home-ativo .rc-links button:focus-visible::after{transform:scaleX(1);transform-origin:left}
+@media (prefers-reduced-motion:reduce){.rc-home-ativo .rc-links button::after{transition:none}}
 /* responsive */
 @media (max-width:991px){
   .rc-links,.rc-header .rc-btn.rc-hd{display:none}

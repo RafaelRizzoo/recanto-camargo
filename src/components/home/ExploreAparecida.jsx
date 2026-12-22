@@ -31,7 +31,7 @@ function ExploreAparecida() {
           </div>
         </div>
 
-        <div className="rc-cards">
+        <div className="rc-cards rc-rv rc-cascata">
           {itens.map((p) => (
             <a key={p.id} href={p.linkMaps} target="_blank" rel="noopener noreferrer">
               {p.imagem ? (

@@ -10,6 +10,7 @@ import LocalizacaoHome from "../components/home/LocalizacaoHome";
 import ExploreAparecida from "../components/home/ExploreAparecida";
 import DepoimentosHome from "../components/home/DepoimentosHome";
 import BlocoReserva from "../components/home/BlocoReserva";
+import BarraProgresso from "../components/home/BarraProgresso";
 import BarraMobile from "../components/home/BarraMobile";
 import { useConsultaDisponibilidade } from "../components/home/useConsultaDisponibilidade";
 import { useRevelar } from "../components/home/useRevelar";
@@ -43,6 +44,7 @@ function Home() {
 
   return (
     <div className="rc-home">
+      <BarraProgresso />
       <main>
         <HeroHome consulta={consulta} />
         <EscolhaHospedagem
