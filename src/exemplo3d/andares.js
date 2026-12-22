@@ -91,16 +91,17 @@ export function terceiroAndar(g) {
   const piso = ceramica("#eeebe6", "#a98f7c", 4, 0.012, 0.18), PISO = [0.55, 0.55];
   const pedra = tijolos(["#8f7566", "#7f5d4f", "#a08a7b", "#a7a29e", "#ab9b84", "#8b8683", "#744a3e", "#997f71", "#aca5a0"], "#80716a", { ny: 14, gx: 0.024, gy: 0.09, relevo: 0.011, sombra: 0.13 }), vermelho = tijolos(["#83352a", "#8b382b", "#7a3127", "#85362a"], "#c8beb2", { nx: 4, ny: 14, gx: 0.05, gy: 0.14, relevo: 0.009 });
   const chao = (x0, x1, z0, z1, y) => { bloco(g, x0, x1, T2 + 0.12, y - 0.02, z0, z1, branco); bloco(g, x0, x1, y - 0.02, y, z0, z1, piso, PISO); };
-  chao(E, D, -0.18, -4.2, Y3); chao(E, -0.07, -4.2, -7.5, S3); chao(-0.07, 1.5, ZB, -7.5, S3); chao(1.5, D, -6.06, -7.5, S3); chao(E, -0.6, -7.5, -9.1, S3);
+  chao(E, D, -0.18, -4.2, Y3); // a parede do fundo foi recuada 1,1 m a pedido de Rizzo: a área coberta tinha 1,8 m livres e ficou com 2,9 m
+  chao(E, -0.07, -4.2, -8.6, S3); chao(-0.07, 1.5, ZB, -8.6, S3); chao(1.5, D, -6.06, -8.6, S3); chao(E, -0.6, -8.6, -10.2, S3);
   bloco(g, 1.5, D, T2, 9.09, ZB, -5.78, piso, PISO); bloco(g, 1.5, D, T2, 9.28, -5.78, -6.06, piso, PISO);
   // muretas do terraço, coluna e cobertura
   bloco(g, E, E + 0.02, Y3, 10.35, -0.18, -4.2, reboco); bloco(g, D - 0.02, D, Y3, 10.35, -0.18, -3.0, reboco); bloco(g, E, D, Y3, 10.35, -0.18, -0.2, reboco);
-  bloco(g, E - 0.18, D + 0.18, T3, T3 + 0.02, -4.1, -9.2, teto); bloco(g, -0.07, D + 0.18, T3, T3 + 0.02, -2.95, -4.1, teto); bloco(g, E - 0.18, D + 0.18, T3 + 0.02, T3 + 0.15, -4.1, -9.2, capa); bloco(g, -0.07, D + 0.18, T3 + 0.02, T3 + 0.15, -2.95, -4.1, capa); bloco(g, E, D, T3 - 0.22, T3, -5.75, -5.95, teto);
+  bloco(g, E - 0.18, D + 0.18, T3, T3 + 0.02, -4.1, -10.3, teto); bloco(g, -0.07, D + 0.18, T3, T3 + 0.02, -2.95, -4.1, teto); bloco(g, E - 0.18, D + 0.18, T3 + 0.02, T3 + 0.15, -4.1, -10.3, capa); bloco(g, -0.07, D + 0.18, T3 + 0.02, T3 + 0.15, -2.95, -4.1, capa); bloco(g, E, D, T3 - 0.22, T3, -5.75, -5.95, teto);
   // paredes: barra areia até meia altura e branco em cima, como nas fotos
   const faixa = (f) => { f(S3, S3 + 1.05, areia); f(S3 + 1.05, T3, branco); };
-  faixa((a, b, m) => bloco(g, E, E + 0.02, a, b, -4.2, -7.4, m)); faixa((a, b, m) => bloco(g, D - 0.02, D, a, b, ZB, -7.4, m)); bloco(g, D - 0.02, D, T2 - 0.1, T3, -4.4, ZB, branco);
-  const pb = [-1.9, S3, -1.2, S3 + 2.1]; parede(g, E, S3, D, T3, -7.4, 0.1, [pb], branco); bloco(g, E, pb[0], S3, S3 + 1.05, -7.39, -7.4, areia); bloco(g, pb[2], D, S3, S3 + 1.05, -7.39, -7.4, areia);
-  batente(g, pb[0], pb[2], S3, 2.1, -7.38, -7.52, esc); bloco(g, pb[2] - 0.08, pb[2] - 0.04, S3 + 0.01, S3 + 2.06, -7.53, -8.2, esc);
+  faixa((a, b, m) => bloco(g, E, E + 0.02, a, b, -4.2, -8.5, m)); faixa((a, b, m) => bloco(g, D - 0.02, D, a, b, ZB, -8.5, m)); bloco(g, D - 0.02, D, T2 - 0.1, T3, -4.4, ZB, branco);
+  const pb = [-1.9, S3, -1.2, S3 + 2.1]; parede(g, E, S3, D, T3, -8.5, 0.1, [pb], branco); bloco(g, E, pb[0], S3, S3 + 1.05, -8.49, -8.5, areia); bloco(g, pb[2], D, S3, S3 + 1.05, -8.49, -8.5, areia);
+  batente(g, pb[0], pb[2], S3, 2.1, -8.48, -8.62, esc); bloco(g, pb[2] - 0.08, pb[2] - 0.04, S3 + 0.01, S3 + 2.06, -8.63, -9.3, esc);
   // poço da escada: parede da churrasqueira e muretas
   bloco(g, -0.07, D, T2, T3, -4.25, -4.4, branco); bloco(g, -0.07, 0.05, T2, 10.82, -4.4, ZB, areia); bloco(g, -0.07, 1.45, T2, 10.82, ZB, ZB - 0.12, areia); bloco(g, 1.45, 1.5, T2, 10.82, ZB, -6.06, areia); bloco(g, -0.09, 1.52, 10.82, 10.84, -4.4, ZB - 0.13, branco);
   bloco(g, -0.07, D, Y3, 11.5, -4.2, -4.25, pedra, [0.95, 0.95]); bloco(g, -0.07, D, 11.5, T3, -4.2, -4.25, branco); bloco(g, D - 0.15, D, Y3, 11.5, -3.0, -4.2, pedra, [0.95, 0.95]); bloco(g, D - 0.15, D, 11.5, T3, -3.0, -4.2, branco); cone(g, 0.045, 0.045, T3 - Y3, D - 0.08, (T3 + Y3) / 2, -2.95, louca);
@@ -153,18 +154,18 @@ export function terceiroAndar(g) {
     for (let i = 0; i < n; i++) { const c = (i - (n - 1) / 2) * (w / n), l = w / n - 0.06; V.almofada(t, c, 0.43, 0.05, l * 1.12, 0.6, 0.2, flor, -PI / 2 + 0.05); V.almofada(t, c, 0.74, -0.25, l * 1.1, 0.62, 0.19, flor, -0.36); }
     t.position.set(x, S3, z); t.rotation.y = rot; assentar(g, t);
   };
-  poltrona(0.55, -6.98, 0, 1.12); poltrona(-0.72, -6.3, 1.35, 0.58); poltrona(1.95, -6.72, -1.2, 0.58);
-  { const t = new THREE.Group(); [-0.24, 0.24].forEach((a) => { [-0.2, 0.2].forEach((b) => { vara(t, [a, 0, b], [a, 0.4, b], 0.024); }); vara(t, [a, 0.4, -0.22], [a, 0.4, 0.22]); vara(t, [a, 0.12, -0.2], [a, 0.12, 0.2], 0.015); }); for (let i = 0; i < 9; i++) vara(t, [-0.25, 0.41, -0.2 + i * 0.05], [0.25, 0.41, -0.2 + i * 0.05], 0.012); t.position.set(0.55, S3, -6.12); assentar(g, t); }
-  vaso(g, 1.55, S3 + 0.2, -7.14, 0.2, 0x6b3426, "barro"); { const haste = mat(0x4f7a3a, { roughness: 0.6 }); for (let i = 0; i < 13; i++) { const a = i * 2.4, r = 0.1 + (i % 4) * 0.075, h = S3 + 0.62 + ((i * 5) % 7) * 0.085, x = 1.55 + Math.cos(a) * r, z = -7.1 + Math.sin(a) * r * 0.75; tubo(g, [[1.55, S3 + 0.32, -7.14], [1.55 + Math.cos(a) * r * 0.45, (S3 + 0.34 + h) / 2 + 0.05, -7.12 + Math.sin(a) * r * 0.4], [x, h, z]], 0.007, haste); planta(g, x, h, z, 0.36, i % 3 ? 0x2f7a40 : 0x3f8f4a, 1, 0.2 + (i % 3) * 0.2, "costela", PI - a); } }
-  [-6.75, -6.25, -5.75].forEach((z, i) => { const x = D - 0.02, y = S3 + 2.1; caixa(g, 0.008, 0.3, 0.025, x - 0.004, y - 0.08, z, preto); tubo(g, [[x - 0.01, y, z], [x - 0.24, y + 0.01, z], [x - 0.27, y + 0.03, z], [x - 0.25, y + 0.05, z]], 0.006, preto); tubo(g, [[x - 0.01, y - 0.2, z], [x - 0.1, y - 0.16, z], [x - 0.19, y - 0.02, z]], 0.005, preto); [-0.08, 0, 0.08].forEach((d) => tubo(g, [[x - 0.24, y, z], [x - 0.24 + (d ? -0.02 : 0.07), y - 0.36, z + d]], 0.0025, preto)); vaso(g, x - 0.24, y - 0.44, z, 0.1, 0x17171a); planta(g, x - 0.24, y - 0.4, z, 0.27, 0x5a9a3a, 44, 1.0, i === 1 ? "fina" : "comum"); [-0.08, -0.03, 0.03, 0.08].forEach((d, k) => hera(g, x - 0.33, y - 0.4, z + d, 0.3 + (((k + i) * 3) % 4) * 0.1, -1, 0, 0x5a9a3a, 0.042)); });
+  poltrona(0.5, -8.08, 0, 1.12); poltrona(-0.82, -7.12, 1.25, 0.58); poltrona(1.9, -7.2, -1.3, 0.58);
+  { const t = new THREE.Group(); [-0.24, 0.24].forEach((a) => { [-0.2, 0.2].forEach((b) => { vara(t, [a, 0, b], [a, 0.4, b], 0.024); }); vara(t, [a, 0.4, -0.22], [a, 0.4, 0.22]); vara(t, [a, 0.12, -0.2], [a, 0.12, 0.2], 0.015); }); for (let i = 0; i < 9; i++) vara(t, [-0.25, 0.41, -0.2 + i * 0.05], [0.25, 0.41, -0.2 + i * 0.05], 0.012); t.position.set(0.5, S3, -7.0); assentar(g, t); }
+  vaso(g, 1.62, S3 + 0.2, -8.22, 0.2, 0x6b3426, "barro"); { const haste = mat(0x4f7a3a, { roughness: 0.6 }); for (let i = 0; i < 13; i++) { const a = i * 2.4, r = 0.1 + (i % 4) * 0.075, h = S3 + 0.62 + ((i * 5) % 7) * 0.085, x = 1.62 + Math.cos(a) * r, z = -8.18 + Math.sin(a) * r * 0.75; tubo(g, [[1.62, S3 + 0.32, -8.22], [1.62 + Math.cos(a) * r * 0.45, (S3 + 0.34 + h) / 2 + 0.05, -8.2 + Math.sin(a) * r * 0.4], [x, h, z]], 0.007, haste); planta(g, x, h, z, 0.36, i % 3 ? 0x2f7a40 : 0x3f8f4a, 1, 0.2 + (i % 3) * 0.2, "costela", PI - a); } }
+  [-7.75, -7.05, -6.35].forEach((z, i) => { const x = D - 0.02, y = S3 + 2.1; caixa(g, 0.008, 0.3, 0.025, x - 0.004, y - 0.08, z, preto); tubo(g, [[x - 0.01, y, z], [x - 0.24, y + 0.01, z], [x - 0.27, y + 0.03, z], [x - 0.25, y + 0.05, z]], 0.006, preto); tubo(g, [[x - 0.01, y - 0.2, z], [x - 0.1, y - 0.16, z], [x - 0.19, y - 0.02, z]], 0.005, preto); [-0.08, 0, 0.08].forEach((d) => tubo(g, [[x - 0.24, y, z], [x - 0.24 + (d ? -0.02 : 0.07), y - 0.36, z + d]], 0.0025, preto)); vaso(g, x - 0.24, y - 0.44, z, 0.1, 0x17171a); planta(g, x - 0.24, y - 0.4, z, 0.27, 0x5a9a3a, 44, 1.0, i === 1 ? "fina" : "comum"); [-0.08, -0.03, 0.03, 0.08].forEach((d, k) => hera(g, x - 0.33, y - 0.4, z + d, 0.3 + (((k + i) * 3) % 4) * 0.1, -1, 0, 0x5a9a3a, 0.042)); });
   [0, 1, 2].forEach((i) => { const y = S3 + 1.95 - i * 0.28, z = -4.72 + (i % 2) * 0.14; vaso(g, E + 0.12, y, z, 0.08, i ? 0x17171a : 0x8a4a2c, i ? undefined : "barro"); planta(g, E + 0.12, y + 0.04, z, 0.17, 0x4a8f38, 26, 0.6); });
-  vaso(g, E + 0.25, S3 + 0.15, -7.12, 0.14, 0x17171a); planta(g, E + 0.25, S3 + 0.22, -7.12, 0.34, 0x6f9a5a, 50, 0.4); V.tapete(g, -1.55, -7.13, 0.62, 0.38, S3, textura(128, 80, (c) => { c.fillStyle = "#25405f"; c.fillRect(0, 0, 128, 80); for (let i = 0; i < 2200; i++) { c.fillStyle = i % 2 ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.16)"; c.fillRect(rnd() * 128, rnd() * 80, 2, 2); } }), { borda: 0x1a2d44 });
+  vaso(g, E + 0.25, S3 + 0.15, -8.2, 0.14, 0x17171a); planta(g, E + 0.25, S3 + 0.22, -8.2, 0.34, 0x6f9a5a, 50, 0.4); V.tapete(g, -1.55, -8.2, 0.62, 0.38, S3, textura(128, 80, (c) => { c.fillStyle = "#25405f"; c.fillRect(0, 0, 128, 80); for (let i = 0; i < 2200; i++) { c.fillStyle = i % 2 ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.16)"; c.fillRect(rnd() * 128, rnd() * 80, 2, 2); } }), { borda: 0x1a2d44 });
 
   // banheiro do 3º andar: azulejo branco até 1,5 m
   const az = azulejoBranco(), h = S3 + 1.5; const lado = (x0, x1, z0, z1) => { bloco(g, x0, x1, S3, h, z0, z1, az, AZ); bloco(g, x0, x1, h, T3, z0, z1, branco); };
-  lado(E, E + 0.02, -7.5, -9.0); lado(E, -0.6, -8.98, -9.1); lado(-0.62, -0.5, -7.5, -9.1);
-  loucas(g, E + 0.02, 1, S3, -7.86, -8.4); chuveiro(g, E + 0.02, 1, S3, -8.78); lixeira(g, -0.76, S3, -8.84); tapeteListrado(g, -1.75, -1.3, -7.85, -8.45, S3);
-  bola(g, -0.9, T3 - 0.06, -6.6, 0.06, 0.06, 0.06, acesa(0xfff2dc, 2.4)); bola(g, -1.5, T3 - 0.06, -4.8, 0.06, 0.06, 0.06, acesa(0xfff2dc, 2.4));
+  lado(E, E + 0.02, -8.6, -10.1); lado(E, -0.6, -10.08, -10.2); lado(-0.62, -0.5, -8.6, -10.2);
+  loucas(g, E + 0.02, 1, S3, -8.96, -9.5); chuveiro(g, E + 0.02, 1, S3, -9.88); lixeira(g, -0.76, S3, -9.94); tapeteListrado(g, -1.75, -1.3, -8.95, -9.55, S3);
+  bola(g, -0.6, T3 - 0.06, -7.2, 0.06, 0.06, 0.06, acesa(0xfff2dc, 2.4)); bola(g, -1.5, T3 - 0.06, -4.8, 0.06, 0.06, 0.06, acesa(0xfff2dc, 2.4));
 }
 
 // vista do terraço (foto de Rizzo): Santuário Nacional, morros e telhados, só em volumes
@@ -187,5 +188,5 @@ export function vista() {
 // posição e força das luzes do 2º e do 3º andar
 export const LUZES_23 = [
   [0.2, 8.5, -3.0, 7], [-1.8, 8.6, -1.5, 3.2], [-1.96, 8.5, -3.8, 3.5], [-0.7, 8.6, -4.95, 3], [1.2, 11.3, -4.95, 6], [-0.3, 8.5, -7.0, 7], [-1.5, 8.6, -9.5, 3.2],
-  [-1.2, 11.5, -5.3, 6], [0.4, 11.5, -6.6, 6], [-1.4, 11.6, -8.3, 3.2], [0.95, 11.5, -3.2, 2],
+  [-1.2, 11.5, -5.3, 6], [0.4, 11.5, -7.1, 6.5], [-1.4, 11.6, -9.4, 3.2], [0.95, 11.5, -3.2, 2],
 ];
