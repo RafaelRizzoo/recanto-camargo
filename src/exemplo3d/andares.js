@@ -16,6 +16,41 @@ const madeira = () => mat(0x43231a, { roughness: 0.3, tipo: "madeira" });
 function batente(g, x0, x1, y, h, z0, z1, m) {
   bloco(g, x0 - 0.05, x0 + 0.04, y, y + h + 0.05, z0, z1, m); bloco(g, x1 - 0.04, x1 + 0.05, y, y + h + 0.05, z0, z1, m); bloco(g, x0 - 0.05, x1 + 0.05, y + h - 0.03, y + h + 0.05, z0, z1, m);
 }
+// ESCADA CARACOL (foto): 16 degraus de chapa xadrez dobrada, um balaústre por degrau, corrimão em hélice
+// contínua e patamar de chapa com treliça, saindo para o fundo. Uma volta e um quarto.
+const xadrez = () => { const alto = (c, w) => { c.fillStyle = "#777"; c.fillRect(0, 0, w, w); c.fillStyle = "#fff"; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.save(); c.translate((i + 0.5) * w / 4, (j + 0.5) * w / 4); c.rotate((i + j) % 2 ? 0.785 : -0.785); c.beginPath(); c.ellipse(0, 0, w * 0.095, w * 0.026, 0, 0, 7); c.fill(); c.restore(); } }; const t = textura(256, 256, alto, 7, 7); t.colorSpace = THREE.NoColorSpace; return t; };
+function caracol(g) {
+  const cor = { color: 0x5e3424, metalness: 0.2, envMapIntensity: 0.7 }, ferro = new THREE.MeshStandardMaterial({ ...cor, roughness: 0.46 }), chapa = new THREE.MeshStandardMaterial({ ...cor, roughness: 0.55, bumpMap: xadrez(), bumpScale: 1.4 });
+  const cx = 1.12, cz = -4.95, N = 16, topo = 8.9, sobe = topo - Y2, PASSO = PI / 6, RF = 0.52, ang = (i) => 1.5 * PI - i * PASSO, em = (a, r, y) => [cx + Math.sin(a) * r, y, cz + Math.cos(a) * r];
+  const barra = (a, b, r, m = ferro) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), c = malha(g, new THREE.CylinderGeometry(r, r, A.distanceTo(B), 12), m); c.position.copy(A).lerp(B, 0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.sub(A).normalize()); return c; };
+  const solda = (x, y, z, r) => { const b = bola(g, x, y, z, r, r * 0.7, r, ferro); b.castShadow = false; };
+  // poste, sapata parafusada e pinha
+  cone(g, 0.038, 0.038, sobe + 0.96, cx, Y2 + (sobe + 0.96) / 2, cz, ferro); torno(g, [[0, 0], [0.105, 0], [0.105, 0.01], [0.06, 0.014], [0.042, 0.03], [0, 0.03]], cx, Y2, cz, ferro); for (let i = 0; i < 4; i++) cone(g, 0.009, 0.009, 0.012, ...em(i * PI / 2 + 0.78, 0.082, Y2 + 0.015), M.aluminio());
+  torno(g, [[0, 0], [0.046, 0], [0.046, 0.012], [0.03, 0.02], [0.05, 0.05], [0.046, 0.08], [0.02, 0.1], [0, 0.104]], cx, topo + 0.95, cz, ferro);
+  // degrau: chapa trapezoidal de quinas vivas, com as três abas dobradas para baixo
+  const dentro = 0.05, meio = 0.152, forma = new THREE.Shape(); forma.moveTo(-dentro, 0.03); forma.lineTo(dentro, 0.03); forma.lineTo(meio, RF); forma.lineTo(-meio, RF); forma.closePath();
+  const tampo = new THREE.ExtrudeGeometry(forma, { depth: 0.006, bevelEnabled: false }); tampo.rotateX(PI / 2);
+  const inclina = Math.atan2(meio - dentro, RF - 0.03), lado = Math.hypot(meio - dentro, RF - 0.03);
+  for (let i = 0; i < N; i++) {
+    const a = ang(i), y = Y2 + (sobe * (i + 1)) / N, d = new THREE.Group(); d.position.set(cx, y, cz); d.rotation.y = a;
+    malha(d, tampo, chapa); caixa(d, meio * 2, 0.042, 0.006, 0, -0.024, RF - 0.003, ferro, true);
+    [-1, 1].forEach((k) => { const b = caixa(d, 0.006, 0.042, lado, k * ((meio + dentro) / 2 - 0.003), -0.024, (RF + 0.03) / 2, ferro, true); b.rotation.y = k * inclina; });
+    caixa(d, 0.03, 0.03, RF - 0.06, 0, -0.022, RF / 2, ferro, true); assentar(g, d); cone(g, 0.047, 0.047, 0.07, cx, y - 0.032, cz, ferro);
+  }
+  const [px, , pz] = em(ang(0), 0.44, 0); cone(g, 0.014, 0.014, sobe / N - 0.02, px, Y2 + sobe / N / 2, pz, ferro); torno(g, [[0, 0], [0.034, 0], [0.034, 0.006], [0, 0.008]], px, Y2, pz, ferro, 20);
+  // balaústres no canto da frente de cada degrau e corrimão em hélice
+  const RC = 0.5, FR = 0.2, H = 0.88, alt = (q) => Y2 + (sobe * (q + 1)) / N + H, noCorr = (q) => em(ang(q), RC, alt(q)), corr = [];
+  for (let i = 0; i < N; i++) { const q = i - FR, y = Y2 + (sobe * (i + 1)) / N, [x, , z] = em(ang(q), RC, 0); cone(g, 0.0085, 0.0085, alt(q) - y, x, (alt(q) + y) / 2, z, ferro); solda(x, y + 0.004, z, 0.015); }
+  corr.push(em(ang(-FR) + 0.1, RC - 0.045, alt(-FR) - 0.1), em(ang(-FR) + 0.16, RC - 0.02, alt(-FR) - 0.075), em(ang(-FR) + 0.13, RC, alt(-FR) - 0.03)); for (let q = -FR; q <= N - 0.99; q += 0.2) corr.push(noCorr(q)); tubo(g, corr, 0.0155, ferro, 260); solda(...corr[0], 0.021); solda(...corr[corr.length - 1], 0.021);
+  // patamar com aba, treliça embaixo e guarda-corpo do lado do vão
+  const x0 = cx + 0.13, z0 = cz + 0.02, chao = caixa(g, D - x0, 0.008, z0 - ZB, (x0 + D) / 2, topo - 0.004, (z0 + ZB) / 2, chapa, true); { const p = chao.geometry.attributes.position, u = chao.geometry.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i), p.getZ(i)); }
+  const trelica = (a, b, n) => { const L = (k, y) => [a[0] + (b[0] - a[0]) * k, y, a[1] + (b[1] - a[1]) * k]; barra(L(0, topo - 0.022), L(1, topo - 0.022), 0.014); barra(L(0, topo - 0.15), L(1, topo - 0.15), 0.011); for (let i = 0; i < n; i++) { barra(L(i / n, topo - 0.15), L((i + 0.5) / n, topo - 0.022), 0.008); barra(L((i + 0.5) / n, topo - 0.022), L((i + 1) / n, topo - 0.15), 0.008); } };
+  trelica([x0, z0], [x0, ZB], 3); trelica([x0, z0], [D - 0.02, z0], 6);
+  const g0 = cx + 0.04, g1 = D - 0.03, nb = 9; barra([g0, topo + 0.9, z0], [g1, topo + 0.9, z0], 0.0155); barra([x0, topo + 0.1, z0], [g1, topo + 0.1, z0], 0.009); for (let i = 0; i <= nb; i++) { const x = x0 + ((g1 - x0) * i) / nb; cone(g, i % nb ? 0.0085 : 0.013, i % nb ? 0.0085 : 0.013, 0.9, x, topo + 0.45, z0, ferro); }
+  // vasos: o de barro no chão, com a jiboia caindo, e dois pequenos no patamar
+  vaso(g, 2.1, Y2 + 0.24, -4.72, 0.17, 0xb5562f, "barro"); planta(g, 2.1, Y2 + 0.36, -4.72, 0.3, 0x3f8f38, 40, 0.5, "larga"); planta(g, 2.1, Y2 + 0.37, -4.72, 0.2, 0x62a848, 22, 0.3, "larga"); [-0.1, 0.02].forEach((d, i) => hera(g, 1.92, Y2 + 0.36, -4.72 + d, 0.26 - i * 0.08, -1, 0, 0x4a9a3c, 0.055));
+  [[1.36, 0.075, 0x4a4c50], [2.3, 0.08, 0x2b2c2f]].forEach(([x, r, c], i) => { const z = i ? -5.05 : -5.36; vaso(g, x, topo + r * 0.75, z, r, c); planta(g, x, topo + r * 1.15, z, 0.2, i ? 0x4c9a45 : 0x3f8a38, 26, 0.3, "larga"); });
+}
 export function segundoAndar(g, p2, jan) {
   const branco = mat(0xf2f0ed, { roughness: 0.55 }), teto = mat(0xf6f4f1), piso = ceramica("#eadfce", "#7a6d62", 4, 0.012, 0.18), PISO = [0.46, 0.46], esc = madeira();
   const degrau = mat(0xe3d9c9, { roughness: 0.3 }), mos = mosaico(), bege = azulejoBege();
@@ -74,16 +109,7 @@ export function segundoAndar(g, p2, jan) {
   loucas(g, E + 0.02, 1, Y2, -2.3, -1.68); chuveiro(g, E + 0.02, 1, Y2, -0.6); tapeteListrado(g, -1.88, -1.55, -1.1, -1.65, Y2);
   vaso(g, -1.2, jan[1] + 0.05, -0.22, 0.04, 0xa8743a); planta(g, -1.2, jan[1] + 0.07, -0.22, 0.1, 0x3f9a3c, 20);
 
-  // ESCADA CARACOL: 16 degraus de ferro, uma volta e um quarto, saindo para o fundo
-  const ferro = mat(0x5a2c1d, { roughness: 0.38, metalness: 0.35, side: THREE.DoubleSide }), cx = 0.95, cz = -4.95, N = 16, sobe = 8.9 - Y2, pts = [];
-  cone(g, 0.04, 0.04, sobe + 0.95, cx, Y2 + (sobe + 0.95) / 2, cz, ferro); bola(g, cx, Y2 + sobe + 0.97, cz, 0.055, 0.055, 0.055, ferro); torno(g, [[0, 0], [0.1, 0], [0.1, 0.012], [0.045, 0.018]], cx, Y2, cz, ferro);
-  for (let i = 0; i < N; i++) {
-    const a = ((270 - 30 * i) * PI) / 180, y = Y2 + (sobe * (i + 1)) / N, w = 0.56; malha(g, new THREE.CylinderGeometry(0.52, 0.52, 0.02, 10, 1, false, a - w / 2, w), ferro, cx, y - 0.01, cz); malha(g, new THREE.CylinderGeometry(0.522, 0.522, 0.045, 10, 1, true, a - w / 2, w), ferro, cx, y - 0.022, cz); cone(g, 0.052, 0.052, 0.08, cx, y - 0.04, cz, ferro);
-    [-0.14, 0.14].forEach((d, k) => { const x = cx + Math.sin(a - d) * 0.5, z = cz + Math.cos(a - d) * 0.5, h = 0.85 + (d > 0 ? 0.5 : -0.5) * 0.08; cone(g, 0.0075, 0.0075, h, x, y + h / 2, z, ferro); if (k) torno(g, [[0, 0], [0.014, 0.012], [0.014, 0.03], [0, 0.042]], x, y + h * 0.5, z, ferro, 12); }); pts.push([cx + Math.sin(a) * 0.5, y + 0.86, cz + Math.cos(a) * 0.5]);
-  }
-  tubo(g, pts, 0.016, ferro, 120);
-  bloco(g, 1.1, 1.5, 8.85, 8.9, -4.95, ZB, ferro); bloco(g, 1.5, D, 8.85, 8.9, -4.7, ZB, ferro);
-  vaso(g, 1.95, Y2 + 0.15, -5.1, 0.2, 0xb5562f, "barro"); planta(g, 1.95, Y2 + 0.26, -5.1, 0.5, 0x4a9a38, 44, 0.5, "larga"); planta(g, 1.95, Y2 + 0.26, -5.1, 0.34, 0x6aae48, 30, 0.7);
+  caracol(g);
 }
 
 export function terceiroAndar(g) {
@@ -103,7 +129,9 @@ export function terceiroAndar(g) {
   const pb = [-1.9, S3, -1.2, S3 + 2.1]; parede(g, E, S3, D, T3, -8.5, 0.1, [pb], branco); bloco(g, E, pb[0], S3, S3 + 1.05, -8.49, -8.5, areia); bloco(g, pb[2], D, S3, S3 + 1.05, -8.49, -8.5, areia);
   batente(g, pb[0], pb[2], S3, 2.1, -8.48, -8.62, esc); bloco(g, pb[2] - 0.08, pb[2] - 0.04, S3 + 0.01, S3 + 2.06, -8.63, -9.3, esc);
   // poço da escada: parede da churrasqueira e muretas
-  bloco(g, -0.07, D, T2, T3, -4.25, -4.4, branco); bloco(g, -0.07, 0.05, T2, 10.82, -4.4, ZB, areia); bloco(g, -0.07, 1.45, T2, 10.82, ZB, ZB - 0.12, areia); bloco(g, 1.45, 1.5, T2, 10.82, ZB, -6.06, areia); bloco(g, -0.09, 1.52, 10.82, 10.84, -4.4, ZB - 0.13, branco);
+  bloco(g, -0.07, D, T2, T3, -4.25, -4.4, branco); bloco(g, -0.07, 0.05, T2, 10.82, -4.4, ZB, areia); bloco(g, -0.07, 1.45, T2, 10.82, ZB, ZB - 0.12, areia); bloco(g, 1.45, 1.5, T2, 10.82, ZB, -6.06, areia); bloco(g, -0.09, 0.07, 10.82, 10.845, -4.4, ZB - 0.14, branco); bloco(g, 0.07, 1.52, 10.82, 10.845, ZB + 0.02, ZB - 0.14, branco); bloco(g, 1.43, 1.52, 10.82, 10.845, ZB - 0.14, -6.08, branco);
+  // por dentro do vão a parede é branca, como na foto da escada
+  bloco(g, 0.05, 0.056, T2, 10.82, -4.4, ZB, branco); bloco(g, 0.05, 1.45, T2, 10.82, ZB + 0.006, ZB, branco); bloco(g, 1.5, 1.506, T2, 10.82, ZB, -6.06, branco); bloco(g, D - 0.02, D, T2, S3, ZB, -6.2, areia);
   bloco(g, -0.07, D, Y3, 11.5, -4.2, -4.25, pedra, [0.95, 0.95]); bloco(g, -0.07, D, 11.5, T3, -4.2, -4.25, branco); bloco(g, D - 0.15, D, Y3, 11.5, -3.0, -4.2, pedra, [0.95, 0.95]); bloco(g, D - 0.15, D, 11.5, T3, -3.0, -4.2, branco); cone(g, 0.045, 0.045, T3 - Y3, D - 0.08, (T3 + Y3) / 2, -2.95, louca);
   // dois spots
   caixa(g, 0.4, 0.05, 0.06, 0.95, 11.78, -4.16, preto); [0.78, 1.12].forEach((x) => bola(g, x, 11.75, -4.08, 0.045, 0.045, 0.045, acesa(0xfff0d0, 3)));
