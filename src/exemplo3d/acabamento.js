@@ -3,19 +3,25 @@ import * as THREE from "three";
 
 // ruído próprio, separado do sorteio das peças, para o desenho não mudar a posição delas
 const TAB = new Uint8Array(512); { let s = 91; const p = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) TAB[i] = p[i & 255]; }
+const NIVEL = Float64Array.from(TAB, (x) => x / 255);
 // ruído de valor que se repete a cada P unidades
 export function ruido(x, y, P = 256) {
-  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), m = (a) => ((a % P) + P) % P;
-  const h = (a, b) => TAB[(TAB[m(a) & 255] + m(b)) & 255] / 255, a = h(xi, yi), b = h(xi + 1, yi), c = h(xi, yi + 1), d = h(xi + 1, yi + 1);
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  let x0 = xi % P, y0 = yi % P, x1 = (xi + 1) % P, y1 = (yi + 1) % P; if (x0 < 0) x0 += P; if (y0 < 0) y0 += P; if (x1 < 0) x1 += P; if (y1 < 0) y1 += P;
+  const p = TAB[x0 & 255], q = TAB[x1 & 255], a = NIVEL[(p + y0) & 255], b = NIVEL[(q + y0) & 255], c = NIVEL[(p + y1) & 255], d = NIVEL[(q + y1) & 255];
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
 export function fbm(x, y, P, o = 4) { let s = 0, a = 0.5, t = 0; for (let i = 0; i < o; i++) { s += a * ruido(x, y, P); t += a; x *= 2; y *= 2; P *= 2; a *= 0.5; } return s / t; }
 
+// o desenho dos pixels fica numa fila, feita aos poucos enquanto a placa de vídeo prepara os materiais
+const fila = [];
+export async function pintarTexturas() { while (fila.length) { const ate = performance.now() + 24; while (fila.length && performance.now() < ate) fila.shift()(); await new Promise((r) => setTimeout(r)); } }
 // textura a partir de uma função por pixel; f devolve cinza (número) ou [r,g,b], de 0 a 1
 export function campo(w, h, f, cor = false) {
-  const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), im = x.createImageData(w, h), d = im.data;
-  for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) { const v = f(i / w, j / h), a = Array.isArray(v); d[k] = 255 * (a ? v[0] : v); d[k + 1] = 255 * (a ? v[1] : v); d[k + 2] = 255 * (a ? v[2] : v); d[k + 3] = 255; }
-  x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); if (cor) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  fila.push(() => { const x = c.getContext("2d"), im = x.createImageData(w, h), d = im.data; for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) { const v = f(i / w, j / h), a = Array.isArray(v); d[k] = 255 * (a ? v[0] : v); d[k + 1] = 255 * (a ? v[1] : v); d[k + 2] = 255 * (a ? v[2] : v); d[k + 3] = 255; }
+    x.putImageData(im, 0, 0); });
+  const t = new THREE.CanvasTexture(c); if (cor) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), feitos = {};
 const uma = (k, f) => (feitos[k] ||= f());
@@ -78,4 +84,4 @@ export const tijolos = (cores, rejunte, o = {}) => {
   const bumpMap = campo(512, 512, (u, v) => { const [l, i, a, b] = peca(u, v); return lim(Math.min(a, b) * (0.6 + 0.25 * ruido(l * 5.3, i * 2.9) + 0.25 * fbm(u * 30, v * 30, 30, 3))); });
   return new THREE.MeshStandardMaterial({ map, bumpMap, bumpScale: relevo, roughness: rug });
 };
-export const granitoNovo = (a, b, c, d) => new THREE.MeshStandardMaterial({ roughness: 0.14, map: campo(512, 512, (u, v) => { const k = [a, b, c, d].map((x) => { const q = new THREE.Color(x).convertLinearToSRGB(); return [q.r, q.g, q.b]; }), n = ruido(u * 150, v * 150, 150) * 0.62 + fbm(u * 44, v * 44, 44, 2) * 0.38; return n < 0.36 ? k[0] : n < 0.52 ? k[1] : n < 0.68 ? k[2] : k[3]; }, true) });
+export const granitoNovo = (a, b, c, d) => { const k = [a, b, c, d].map((x) => { const q = new THREE.Color(x).convertLinearToSRGB(); return [q.r, q.g, q.b]; }); return new THREE.MeshStandardMaterial({ roughness: 0.14, map: campo(512, 512, (u, v) => { const n = ruido(u * 150, v * 150, 150) * 0.62 + fbm(u * 44, v * 44, 44, 2) * 0.38; return n < 0.36 ? k[0] : n < 0.52 ? k[1] : n < 0.68 ? k[2] : k[3]; }, true) }); };

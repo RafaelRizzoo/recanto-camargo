@@ -40,6 +40,12 @@ export function criarImagem(R, cena, camera, celular) {
   };
   return {
     tamanho, nivel: () => nivel,
+    // prepara todos os materiais em paralelo na placa de vídeo, sem travar a página
+    async preparar() {
+      R.setRenderTarget(alvo); const cenaPronta = R.compileAsync(cena, camera);
+      const fila = [mAO, mBorra].map((m) => { tela.material = m; R.setRenderTarget(ao); return R.compileAsync(cenaQ, camQ); });
+      tela.material = mFim; R.setRenderTarget(null); fila.push(R.compileAsync(cenaQ, camQ)); await Promise.all([cenaPronta, ...fila]);
+    },
     // aparelho lento: baixa a resolução e depois desliga a oclusão
     piorar() { if (nivel < 2) { nivel++; tamanho(W, H); return true; } return false; },
     desenhar(escuro = 1) {

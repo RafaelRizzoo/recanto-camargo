@@ -9,15 +9,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oleo+Script+Swash+Caps&family=Playfair+Display:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/exemplo3d/casas.css">
+  <link rel="preload" as="image" href="/src/assets/img/passeio3d/capa-2.webp" media="(min-aspect-ratio: 4/5)">
+  <link rel="preload" as="image" href="/src/assets/img/passeio3d/capa-2-em-pe.webp" media="(max-aspect-ratio: 4/5)">
 </head>
 <body data-casa="2">
   <main id="palco">
     <canvas id="cena" aria-label="Passeio pela maquete 3D do Recanto 2"></canvas>
     <img id="real" alt="Foto real do mesmo ambiente">
+    <picture id="capa"><source media="(max-aspect-ratio: 4/5)" srcset="/src/assets/img/passeio3d/capa-2-em-pe.webp"><img src="/src/assets/img/passeio3d/capa-2.webp" alt=""></picture>
     <div id="sombra"></div>
     <div id="tags"></div>
 
-    <header><div><a id="marca" href="#">Recanto Camargo</a><a id="voltar" href="#">Voltar ao site</a></div><span id="tipo"></span></header>
+    <header><div><a id="marca" href="#">Recanto Camargo</a><a id="voltar" href="#">Voltar ao site</a></div><span id="tipo">Maquete 3D, medidas estimadas</span></header>
 
     <section class="texto" id="hero">
       <span class="eyebrow">Recanto Camargo 2, Aparecida</span>
@@ -27,6 +30,7 @@
 
     <div id="legenda"><small id="lCasa"></small><strong id="lNome"></strong></div>
     <button id="verFoto" type="button" aria-pressed="false">Ver foto real</button>
+    <div id="carregando" role="status"><span>Carregando o passeio 3D</span><i></i></div>
     <div id="barra"><i></i></div>
 
     <section class="texto" id="final">
@@ -40,6 +44,6 @@
     </section>
   </main>
   <div id="rolagem"></div>
-  <script type="module" src="/src/exemplo3d/casas.js"></script>
+  <script type="module" src="/src/exemplo3d/entrada.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Móveis e objetos dos dois recantos. Cada peça é montada de frente para +z, com as costas em z = 0 e o chão em y = 0.
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { caixaRedonda } from "./caixa.js";
 import { mat, malha, caixa, cone, bola, tubo, torno, superficie, textura, rnd, grupo, fbm, ruido, acesa, placa } from "./pecas.js";
 
 const guardado = {}, uma = (k, f) => () => (guardado[k] ||= f());
@@ -13,7 +13,7 @@ export const M = {
   manta: uma("man", () => new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide, map: textura(256, 256, (c) => { c.fillStyle = "#e6e8e6"; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 1500; i++) { const x = rnd() * 256, y = rnd() * 256, k = fbm(x / 34, y / 34, 64, 3); c.fillStyle = k > 0.56 ? "rgba(76,78,82,.75)" : k > 0.47 ? "rgba(146,150,150,.6)" : "rgba(252,252,250,.7)"; c.fillRect(x, y, 2 + rnd() * 5, 1 + rnd() * 2); } }) })),
 };
 const PI2 = Math.PI / 2;
-export const macio = (g, w, h, d, x, y, z, m, r = 0.05) => malha(g, new RoundedBoxGeometry(w, h, d, 4, Math.min(r, Math.min(w, h, d) * 0.49)), m, x, y, z);
+export const macio = (g, w, h, d, x, y, z, m, r = 0.05) => malha(g, caixaRedonda(w, h, d, 4, Math.min(r, Math.min(w, h, d) * 0.49)), m, x, y, z);
 
 // almofada com cantos puxados, barriga e costura
 export function almofada(g, x, y, z, w, h, t, m, rx = 0, ry = 0, rz = 0) {
@@ -88,7 +88,7 @@ let pelo; export function felpudo(g, x0, x1, z0, z1, y, h, cor, claro = 0.5) {
 }
 // tapetes baixos com desenho; franja nas pontas quando pedida
 export function tapete(g, x, z, w, l, y, map, o = {}) {
-  const m = new THREE.MeshStandardMaterial({ map, roughness: 1, bumpMap: map, bumpScale: 0.004 }); const t = malha(g, new RoundedBoxGeometry(w, 0.01, l, 1, 0.004), new THREE.MeshStandardMaterial({ color: o.borda || 0x1a1a1c, roughness: 1 }), x, y + 0.005, z); t.rotation.y = o.rot || 0; const p = malha(g, new THREE.PlaneGeometry(w, l), m, x, y + 0.0108, z); p.rotation.set(-Math.PI / 2, 0, o.rot || 0); p.castShadow = false;
+  const m = new THREE.MeshStandardMaterial({ map, roughness: 1, bumpMap: map, bumpScale: 0.004 }); const t = malha(g, caixaRedonda(w, 0.01, l, 1, 0.004), new THREE.MeshStandardMaterial({ color: o.borda || 0x1a1a1c, roughness: 1 }), x, y + 0.005, z); t.rotation.y = o.rot || 0; const p = malha(g, new THREE.PlaneGeometry(w, l), m, x, y + 0.0108, z); p.rotation.set(-Math.PI / 2, 0, o.rot || 0); p.castShadow = false;
   if (o.franja) { const f = mat(0xe9e2d2, { roughness: 1 }); for (let i = 0; i <= 34; i++) [-1, 1].forEach((k) => { const a = caixa(g, o.eixo === "z" ? 0.004 : 0.045, 0.004, o.eixo === "z" ? 0.045 : 0.004, o.eixo === "z" ? x + (i / 34 - 0.5) * w : x + k * (w / 2 + 0.018), y + 0.004, o.eixo === "z" ? z + k * (l / 2 + 0.018) : z + (i / 34 - 0.5) * l, f); a.rotation.y = (rnd() - 0.5) * 0.5; }); }
 }
 const bolinho = (c, x, y, k, cor) => { c.save(); c.translate(x, y); c.scale(k, k); c.fillStyle = c.strokeStyle = cor; c.lineWidth = 5; c.beginPath(); c.moveTo(-34, 6); c.lineTo(-24, 52); c.lineTo(24, 52); c.lineTo(34, 6); c.closePath(); c.fill(); c.globalCompositeOperation = "source-over"; [[-1, 0, 42], [-1, -18, 31], [-1, -34, 18]].forEach(([, b, r]) => { c.beginPath(); c.ellipse(0, b, r, 13, -0.12, 0, 7); c.stroke(); c.beginPath(); c.ellipse(0, b, r * 0.7, 7, -0.12, 0, 7); c.fill(); }); c.beginPath(); c.arc(0, -52, 7, 0, 7); c.fill(); c.restore(); };

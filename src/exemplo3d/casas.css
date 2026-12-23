@@ -10,6 +10,14 @@ a{color:inherit;text-decoration:none}
 #real.on{opacity:1;visibility:visible}
 #verFoto{position:absolute;z-index:4;right:clamp(20px,4.4vw,64px);bottom:44px;height:46px;padding:0 20px;font:600 15px var(--sans);color:#fff;background:rgba(20,28,55,.8);border:1.5px solid rgba(255,255,255,.7);border-radius:99px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 #verFoto.on{opacity:1;visibility:visible}
+#capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#capa{transition:opacity .7s,visibility .7s}
+#carregando{position:absolute;z-index:4;left:clamp(20px,4.4vw,64px);bottom:40px;font-weight:600;font-size:16px;text-shadow:0 1px 10px rgba(15,20,40,.8);transition:opacity .4s,visibility .4s}
+#carregando i{display:block;position:relative;overflow:hidden;width:220px;height:4px;margin-top:12px;border-radius:9px;background:rgba(255,255,255,.35)}
+#carregando i::after{content:"";position:absolute;inset:0;width:40%;border-radius:9px;background:var(--acc);animation:vai 1.3s ease-in-out infinite alternate}
+.pronto #capa,.pronto #carregando,.sem3d #capa,.sem3d #carregando{opacity:0;visibility:hidden}
+body:not(.pronto):not(.sem3d) #verFoto{opacity:0;visibility:hidden}
+@keyframes vai{to{transform:translateX(150%)}}
 #sombra{pointer-events:none;background:linear-gradient(180deg,rgba(15,20,40,.45),transparent 22%,transparent 70%,rgba(15,20,40,.62))}
 #tags{pointer-events:none}
 .tag{position:absolute;left:0;top:0;opacity:0;transition:opacity .35s;display:flex;flex-direction:column;align-items:center}
@@ -26,7 +34,7 @@ header{position:absolute;z-index:5;top:20px;left:clamp(20px,4.4vw,64px);right:cl
 .eyebrow{font-family:var(--serif);font-size:clamp(17px,1.8vw,26px)}
 .texto h1,.texto h2{font-family:var(--serif);font-weight:500;font-size:clamp(42px,6.2vw,92px);line-height:1.02;margin-top:6px}
 .texto p{margin-top:18px;max-width:380px;line-height:1.55}
-#legenda{position:absolute;z-index:3;left:clamp(20px,4.4vw,64px);bottom:40px;transition:opacity .4s}
+#legenda{opacity:0;position:absolute;z-index:3;left:clamp(20px,4.4vw,64px);bottom:40px;transition:opacity .4s}
 #legenda small{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
 #legenda strong{font-family:var(--serif);font-weight:500;font-size:clamp(28px,3.6vw,50px);line-height:1.1}
 #barra{position:absolute;z-index:3;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.2)}

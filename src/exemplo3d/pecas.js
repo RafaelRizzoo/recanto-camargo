@@ -1,6 +1,6 @@
 // Peças básicas usadas pelas maquetes. Unidade: metro.
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { caixaRedonda } from "./caixa.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { tipoDe, vestir, fbm, ruido, campo, ceramica } from "./acabamento.js";
 
@@ -9,7 +9,7 @@ export function malha(g, geo, m, x = 0, y = 0, z = 0) { const b = new THREE.Mesh
 // as quinas são levemente arredondadas: é o que faz a borda pegar luz e a peça parecer real
 export function caixa(g, w, h, d, x, y, z, m, viva = false) {
   const a = Math.min(w, h, d), b = Math.max(w, h, d);
-  return malha(g, viva || a < 0.016 || b > 3 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, a > 0.1 ? 2 : 1, Math.min(0.012, a * 0.24)), m, x, y, z);
+  return malha(g, viva || a < 0.016 || b > 3 ? new THREE.BoxGeometry(w, h, d) : caixaRedonda(w, h, d, a > 0.1 ? 2 : 1, Math.min(0.012, a * 0.24)), m, x, y, z);
 }
 // parede no plano XY com aberturas [x0,y0,x1,y1]; a face da frente fica em z
 export function parede(g, x0, y0, x1, y1, z, esp, furos, m) {
@@ -139,7 +139,7 @@ export function juntar(g) {
   g.children.filter((m) => m.isMesh && !m.isInstancedMesh).forEach((m, num) => {
     const o = m.material, e = vestir(o), metro = m.geometry.userData.metro, box = e && !metro && !o.userData.uv; let longo = 0;
     if (box) { m.geometry.computeBoundingBox(); m.geometry.boundingBox.getSize(t).multiply(m.scale); longo = t.x >= t.y && t.x >= t.z ? 0 : t.z >= t.y ? 2 : 1; }
-    m.updateMatrix(); const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); geo.clearGroups(); Object.keys(geo.attributes).forEach((k) => { if (!["position", "normal", "uv"].includes(k) && !(k === "color" && o.vertexColors)) geo.deleteAttribute(k); });
+    m.updateMatrix(); const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.userData.propria ? m.geometry : m.geometry.clone(); geo.clearGroups(); Object.keys(geo.attributes).forEach((k) => { if (!["position", "normal", "uv"].includes(k) && !(k === "color" && o.vertexColors)) geo.deleteAttribute(k); });
     if (e) {
       const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv, d = num * 0.377, s = [m.scale.x, m.scale.y, m.scale.z];
       for (let i = 0; i < p.count; i += 3) {

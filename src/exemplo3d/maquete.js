@@ -1,7 +1,7 @@
 // Maquete das duas chegadas. Unidade: metro.
 // TODAS as medidas são estimativas tiradas das fotos do site e da vista de rua; trocar quando houver medidas reais.
 import * as THREE from "three";
-import { mat, caixa, parede, textura, planta, vaso, vidro, luzDentro, cortina, esquadria, bloco, juntar, tubo, torno, cone, bola, hera, grupo, acesa } from "./pecas.js";
+import { mat, malha, caixa, parede, textura, planta, vaso, vidro, luzDentro, cortina, esquadria, bloco, juntar, tubo, torno, cone, bola, hera, grupo, acesa } from "./pecas.js";
 import { tijolos } from "./acabamento.js";
 import * as V from "./moveis.js";
 import { interiorRecanto2, LUZES_1 } from "./interior2.js";
@@ -10,6 +10,7 @@ import { segundoAndar, terceiroAndar, vista, LUZES_23 } from "./andares.js";
 import { bairro, noiteNaRua } from "./vizinhanca.js";
 
 const MT = V.M;
+const DEGRAU = 0.14; // a calçada fica um degrau abaixo da varanda do Recanto 1
 export const MEDIDAS = {
   r2: { largura: 5.3, altura: 10.35, recuo: 1.35, piso1: 3.4, topo1: 5.9, piso2: 6.5, topo2: 8.9 },
   r1: { largura: 3.6, altura: 3.2, fundo: 3.4 },
@@ -109,6 +110,24 @@ function tapeteLabirinto(g, x, z) {
     l([60, 120], [60, 50], [210, 50]); l([120, 200], [120, 110], [270, 110], [270, 190]); l([40, 270], [190, 270], [190, 170]); l([60, 420], [60, 340], [150, 340]); l([130, 410], [250, 410], [250, 270], [340, 270]); l([330, 40], [330, 190], [430, 190]); l([400, 40], [500, 40], [500, 130]); l([330, 420], [330, 340], [470, 340], [470, 250]); l([410, 420], [560, 420]); l([570, 60], [700, 60], [700, 170]); l([560, 200], [640, 200], [640, 120]); l([540, 350], [540, 270], [700, 270]); l([620, 420], [620, 340], [710, 340], [710, 420]); c.lineWidth = 12; c.strokeRect(6, 6, w - 12, h - 12);
   }), { borda: 0x35211a });
 }
+// piso quadriculado da calçada, em dois tons e com frisos
+function ladrilhoDaCalcada(c, w, h) {
+  const n = 8, t = w / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const claro = (i + j) % 2; c.fillStyle = claro ? "#989289" : "#7d776f"; c.fillRect(i * t, j * t, t, t); c.fillStyle = claro ? "rgba(70,60,52,.22)" : "rgba(30,24,20,.24)"; for (let k = 0; k < 4; k++) c.fillRect(i * t + 6, j * t + 9 + k * 14, t - 12, 4); c.strokeStyle = "rgba(50,42,36,.55)"; c.lineWidth = 2; c.strokeRect(i * t, j * t, t, t); }
+  c.fillStyle = "rgba(60,50,42,.4)"; [0, h / 2].forEach((q) => { c.fillRect(0, q, w, 3); c.fillRect(q, 0, 3, h); });
+}
+// portão branco de ripas: parte de cima e folha da esquerda fixas; a da direita corre para a esquerda, por dentro
+function portaoDeCorrer(g, x0, x1, chao, H) {
+  const m = mat(0xf4f5f4, { roughness: 0.38, metalness: 0.05 }), meio = (x0 + x1) / 2, corte = chao + 2.36, e = 0.045;
+  const quadro = (t, a, b, y0, y1, z, larguraMeio = e) => {
+    [y0 + e / 2, y1 - e / 2].forEach((y) => caixa(t, b - a, e, 0.04, (a + b) / 2, y, z, m)); caixa(t, e, y1 - y0, 0.04, a + e / 2, (y0 + y1) / 2, z, m); caixa(t, larguraMeio, y1 - y0, 0.04, b - larguraMeio / 2, (y0 + y1) / 2, z, m);
+    const n = Math.round((y1 - y0 - e) / 0.086); for (let i = 1; i < n; i++) caixa(t, b - a - e, 0.034, 0.018, (a + b) / 2, y0 + e / 2 + ((y1 - y0 - e) * i) / n, z, m);
+  };
+  quadro(g, x0, x1, corte + 0.06, chao + H, -0.09); caixa(g, 0.035, H - 2.42, 0.03, meio, chao + (H + 2.42) / 2, -0.09, m); caixa(g, x1 - x0, 0.06, 0.13, (x0 + x1) / 2, corte + 0.03, -0.115, m);
+  quadro(g, x0, meio + 0.03, chao + 0.05, corte, -0.07, 0.07); [x0 + 0.12, meio - 0.1].forEach((x) => caixa(g, 0.1, 0.05, 0.05, x, chao + 0.035, -0.07, m));
+  caixa(g, x1 - x0, 0.012, 0.02, (x0 + x1) / 2, chao + 0.016, -0.145, mat(0xb9bcbd, { roughness: 0.3, metalness: 0.8 }));
+  const folha = new THREE.Group(); quadro(folha, meio - 0.03, x1 - 0.01, chao + 0.05, corte - 0.005, -0.145); [meio + 0.12, x1 - 0.16].forEach((x) => caixa(folha, 0.1, 0.04, 0.03, x, chao + 0.04, -0.145, m));
+  return { folha, abrir: (k) => { const x = -(x1 - meio - 0.02) * k, mudou = folha.position.x !== x; folha.position.x = x; return mudou; } };
+}
 export function recanto1(celular) {
   // a entrada fica 20 cm para a direita: a sala avança para a esquerda, sob a escada
   const casa = new THREE.Group(), g = new THREE.Group(); g.position.x = 0.2; casa.add(g);
@@ -157,9 +176,14 @@ export function recanto1(celular) {
 
   juntar(g);
   const dentro = [interiorRecanto1, gourmetRecanto1].map((f) => { const p = new THREE.Group(); f(p); juntar(p); casa.add(p); return p; });
-  // frente vista da rua: parede lisa e neutra, porque ainda não há foto atual do Recanto 1 visto da calçada
-  const rua = new THREE.Group(), viz = bairro(-2.5, 2.45, 1, celular); rua.position.z = F;
-  const nossa = new THREE.Group(); caixa(nossa, 0.94, H + 0.75, 0.2, -2.03, (H + 0.75) / 2, -0.1, claro); caixa(nossa, 0.45, H + 0.75, 0.2, 2.225, (H + 0.75) / 2, -0.1, claro); caixa(nossa, 4.95, 0.75, 0.2, -0.025, H + 0.375, -0.1, claro); caixa(nossa, 5.05, 0.07, 0.32, -0.025, H + 0.78, -0.1, mat(0xb9b4ab, { tipo: "cimento", roughness: 1 }));
-  [viz.g, viz.frente, nossa].forEach((v) => { juntar(v); rua.add(v); }); casa.add(rua);
-  return { grupo: casa, bairro: viz, noite: noiteNaRua, dentro, iluminar: lampadas(casa, LUZES_R1, celular), abrir: (k) => { porta.rotation.y = -1.45 * k; } };
+  // frente vista da rua, pela foto do portão: pilares bege, laje clara e portão branco de ripas (medidas estimadas)
+  const rua = new THREE.Group(), viz = bairro(-2.5, 2.45, 1, celular); rua.position.set(0, -DEGRAU, F);
+  const nossa = new THREE.Group(), bege = mat(0xcfbb98, { roughness: 0.95, tipo: "areia" }), topo = H + DEGRAU;
+  caixa(nossa, 0.94, topo, 0.23, -2.03, topo / 2, -0.09, bege); caixa(nossa, 0.465, topo, 0.23, 2.2175, topo / 2, -0.09, bege); caixa(nossa, 4.95, 0.75, 0.2, -0.025, topo + 0.375, -0.1, claro);
+  caixa(nossa, 4.95, 0.14, 0.42, -0.025, topo + 0.07, 0.1, claro); caixa(nossa, 5.05, 0.07, 0.32, -0.025, topo + 0.78, -0.1, mat(0xb9b4ab, { tipo: "cimento", roughness: 1 }));
+  bloco(nossa, -1.56, 2, -0.02, DEGRAU + 0.012, -0.24, 0.03, marmore(), [1.5, 1.5]);
+  const calcada = malha(nossa, new THREE.PlaneGeometry(4.95, 1.98), new THREE.MeshStandardMaterial({ roughness: 0.95, map: textura(512, 512, ladrilhoDaCalcada, 4.95 / 0.8, 1.98 / 0.8) }), -0.025, 0.006, 1.0); calcada.rotation.x = -Math.PI / 2; calcada.castShadow = false;
+  const portao = portaoDeCorrer(nossa, -1.56, 2, DEGRAU, H);
+  [viz.g, viz.frente, nossa].forEach((v) => { juntar(v); rua.add(v); }); juntar(portao.folha); rua.add(portao.folha); casa.add(rua);
+  return { grupo: casa, bairro: viz, noite: noiteNaRua, dentro, iluminar: lampadas(casa, LUZES_R1, celular), abrir: (k) => { porta.rotation.y = -1.45 * k; }, abrirPortao: portao.abrir };
 }
