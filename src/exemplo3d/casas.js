@@ -89,7 +89,7 @@ const K = passeio.total, T = K + 2.4; // K: volta à entrada para encerrar
 $("rolagem").style.height = `${Math.round(T * 78 + 100)}vh`;
 const TAGS = (CASA === 1 ? [["Entrada, nº 76", 1.38, 2.0, 0.05, 0.4, 1.9]] : [["Entrada do Recanto 2", -1.75, 2.75, 0, 1.75, 2.9], ["Santuário Nacional", 36, 27.2, -40, 32.5, 33.5]]).map(([txt, x, y, z, a, b]) => { const d = document.createElement("div"); d.className = "tag"; d.innerHTML = `<span>${txt}</span><i></i><b></b>`; $("tags").appendChild(d); return { d, p: new THREE.Vector3(x, y, z), a, b }; });
 
-$("marca").href = import.meta.env.BASE_URL; $("reservar").href = import.meta.env.BASE_URL + "#/reserva";
+$("marca").href = import.meta.env.BASE_URL; $("voltar").href = import.meta.env.BASE_URL + "#/?ir=passeio3d"; $("reservar").href = import.meta.env.BASE_URL + "#/reserva?unidade=" + CASA;
 $("rever").addEventListener("click", (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: "auto" }); });
 
 let R = null, casa, hemi, sol, ceu, imagem;

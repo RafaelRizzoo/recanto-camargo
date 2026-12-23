@@ -486,3 +486,15 @@ body.rc-home-ativo .footer-recanto{position:relative;margin-top:-48px;padding-to
 .rc-am-bn{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:14px;background:var(--rc-card);border:1px solid var(--rc-line);color:var(--rc-muted);font-weight:500}
 .rc-am-bn b{color:var(--rc-ink);font-weight:700}
 @media (max-width:640px){.rc-am-bn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;box-sizing:border-box}}
+
+/* passeio 3D: a capa inteira é o link */
+.rc-passeio{position:relative;display:block;overflow:hidden;border-radius:var(--rc-r);box-shadow:var(--rc-sh);background:var(--rc-fill);color:#fff}
+.rc-passeio img{display:block;width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .6s}
+.rc-passeio:hover img{transform:scale(1.04)}
+.rc-passeio::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(10,18,36,.62) 62%,rgba(10,18,36,.9))}
+.rc-passeio-base{position:absolute;z-index:1;inset:auto 0 0 0;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding:26px}
+.rc-passeio-base>span:first-child{flex:1 1 220px}
+.rc-passeio strong{display:block;font-family:var(--rc-serif);font-weight:600;font-size:1.8rem;line-height:1.12}
+.rc-passeio-resumo{display:block;margin-top:6px}
+.rc-passeio:hover .rc-btn{transform:translateY(-2px)}
+@media (max-width:640px){.rc-passeio img{aspect-ratio:4/5}.rc-passeio-base{padding:20px}.rc-passeio-base .rc-btn{width:100%}}

@@ -48,6 +48,14 @@ export const EN = {
   "Erro ao consultar servidor.": "Error contacting the server.",
 
   // ---- Hospedagens ----
+  "Passeio 3D": "3D tour",
+  "Ande pela casa antes de reservar.": "Walk through the house before you book.",
+  "Role a página e a câmera entra pela porta e passa por cada cômodo. São maquetes 3D feitas a partir das fotos, com medidas estimadas.": "Scroll and the camera goes in through the front door and visits each room. These are 3D models based on the photos, with estimated measurements. The tour is in Portuguese.",
+  "Começar o passeio": "Start the tour",
+  "Maquete 3D da entrada do Recanto Camargo 1": "3D model of the entrance to Recanto Camargo 1",
+  "Maquete 3D da fachada do Recanto Camargo 2": "3D model of the front of Recanto Camargo 2",
+  "Da entrada à churrasqueira, passando pelo jardim de inverno": "From the entrance to the barbecue, through the winter garden",
+  "Três andares, da rua ao terraço": "Three floors, from the street to the terrace",
   "Escolha sua hospedagem": "Choose your stay",
   "Duas casas, o mesmo jeito de receber.": "Two houses, the same warm welcome.",
   "Conhecer hospedagem": "See the stay",

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import "../components/home/home.css";
 import HeroHome from "../components/home/HeroHome";
 import EscolhaHospedagem from "../components/home/EscolhaHospedagem";
+import PasseioHome from "../components/home/PasseioHome";
 import Experiencia from "../components/home/Experiencia";
 import GaleriaHome from "../components/home/GaleriaHome";
 import ComodidadesHome from "../components/home/ComodidadesHome";
@@ -23,9 +24,10 @@ function Home() {
   useRevelar();
 
   // Vindo de outra página (ex.: "Localização" no cabeçalho), rola até a seção pedida.
+  // Os passeios 3D ficam fora do React e pedem a seção pelo endereço (?ir=passeio3d).
   const location = useLocation();
   const navigate = useNavigate();
-  const destino = location.state?.ir;
+  const destino = location.state?.ir ?? new URLSearchParams(location.search).get("ir");
   useEffect(() => {
     if (!destino) return undefined;
     const t = setTimeout(() => {
@@ -51,6 +53,7 @@ function Home() {
           onVerGaleria={setUnidadeGaleria}
           onVerDatas={(id) => consulta.atualizar({ unidade: String(id) })}
         />
+        <PasseioHome />
         <Experiencia />
         <GaleriaHome unidade={unidadeGaleria} onMudarUnidade={setUnidadeGaleria} />
         <ComodidadesHome />

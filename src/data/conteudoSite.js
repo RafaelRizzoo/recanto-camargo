@@ -26,6 +26,8 @@ import FeiraTurismo from "../assets/img/turismo/FeiraTurismo.webp";
 import PassarelaTurismo from "../assets/img/turismo/PassarelaTurismo.webp";
 import PortoTurismo from "../assets/img/turismo/PortoTurismo.webp";
 import RosarioTurismo from "../assets/img/turismo/RosarioTurismo.webp";
+import Passeio1Img from "../assets/img/passeio3d/recanto-1.webp";
+import Passeio2Img from "../assets/img/passeio3d/recanto-2.webp";
 
 export const imagensCarrosselHome = [
   { src: FrenteImg, alt: "Frente do Recanto Camargo" },
@@ -319,6 +321,11 @@ export const unidades = [
     ],
     consultaOnline: true,
   },
+];
+
+export const passeios3d = [
+  { id: 1, nome: "Recanto Camargo 1", capa: Passeio1Img, alt: "Maquete 3D da entrada do Recanto Camargo 1", resumo: "Da entrada à churrasqueira, passando pelo jardim de inverno" },
+  { id: 2, nome: "Recanto Camargo 2", capa: Passeio2Img, alt: "Maquete 3D da fachada do Recanto Camargo 2", resumo: "Três andares, da rua ao terraço" },
 ];
 
 export const galeriaPorUnidade = {
