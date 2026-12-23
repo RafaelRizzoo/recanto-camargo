@@ -24,8 +24,8 @@ function DepoimentosHome() {
         </div>
 
         <div className="rc-rev">
-          {destaques.map((d) => (
-            <figure className="rc-q rc-rv" key={d.id}>
+          {destaques.map((d, i) => (
+            <figure className="rc-q rc-rv" style={{ "--i": i }} key={d.id}>
               <span className="rc-stars" role="img" aria-label={t("{n} de 5 estrelas", { n: d.estrelas })}>
                 {"★".repeat(d.estrelas)}
               </span>
