@@ -124,6 +124,19 @@ function mostrarFoto(on) {
 }
 $("verFoto").addEventListener("click", () => mostrarFoto(!$("real").classList.contains("on")));
 
+// dentro de casa o piso claro devolve luz para o teto; na rua, o calçamento devolve bem menos
+const chaoRua = new THREE.Color(0xa08a78), chaoCasa = new THREE.Color(0xf4ebe0);
+// espelhos: cada um guarda uma imagem do próprio cômodo, feita quando a câmera chega perto (e refeita uma vez, já ao lado)
+const espelhos = [], olho = new THREE.Vector3();
+if (R) casa.grupo.traverse((m) => { if (m.material?.userData?.espelho) { const alvo = new THREE.WebGLCubeRenderTarget(celular ? 256 : 512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), caixa = new THREE.Box3().setFromObject(m), c = caixa.getCenter(new THREE.Vector3()), longe = caixa.max.y - caixa.min.y > 0.6 ? 2.6 : 0.8; // distância estimada até a parede em frente
+  m.material.onBeforeCompile = (p) => { p.uniforms.uMeio = { value: c }; p.uniforms.uLonge = { value: longe }; p.vertexShader = p.vertexShader.replace("void main() {", "uniform vec3 uMeio; uniform float uLonge;\nvoid main() {").replace("#include <envmap_vertex>", "#include <envmap_vertex>\n#ifdef USE_ENVMAP\n vReflect = worldPosition.xyz - uMeio + vReflect * uLonge / max(0.05, dot(vReflect, worldNormal));\n#endif"); };
+  m.material.envMap = alvo.texture; m.material.needsUpdate = true; const cubo = new THREE.CubeCamera(0.03, 60, alvo); cubo.position.copy(c); espelhos.push({ m, c, cubo, feito: 0 }); } });
+function refletir() {
+  espelhos.forEach((e) => {
+    const d = olho.copy(camera.position).sub(e.c).length(), etapa = d < 1.7 ? 2 : d < 4.2 ? 1 : 0; if (etapa <= e.feito) return;
+    e.feito = etapa; e.m.visible = false; e.cubo.update(R, cena); e.m.visible = true;
+  });
+}
 const v = new THREE.Vector3(); let sujo = true, atual = null;
 function render(t) {
   const final = t >= K, u = final ? 1e3 : passeio.momento(t), retrato = camera.aspect < 0.8, noite = final ? 1 : 0;
@@ -136,7 +149,7 @@ function render(t) {
     camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]);
     const base = retrato ? 66 : camera.aspect < 1.25 ? 54 : 45, dentro = CASA === 1 ? (final ? 0 : rampa(u, 0.9, 2.2)) : final ? 0 : rampa(u, 2.6, 3.6) * (1 - rampa(u, 32.0, 32.7));
     camera.fov = base + (Math.max(base, retrato ? 78 : 64) - base) * dentro; camera.updateProjectionMatrix();
-    ceu.noite(noite); sol.intensity = 3.4 - 3.1 * noite; sol.color.set(noite ? 0x8fa6e0 : 0xffcfa0); hemi.intensity = 0.75 - 0.5 * noite; cena.environmentIntensity = (0.5 - 0.1 * dentro) * (1 - 0.65 * noite);
+    ceu.noite(noite); sol.intensity = 3.4 - 3.1 * noite; sol.color.set(noite ? 0x8fa6e0 : 0xffcfa0); hemi.intensity = 0.75 - 0.5 * noite - 0.06 * dentro; hemi.groundColor.copy(chaoRua).lerp(chaoCasa, dentro); cena.environmentIntensity = (0.5 - 0.1 * dentro) * (1 - 0.65 * noite);
     if (casa.iluminar(c[0], c[1], c[2])) R.shadowMap.needsUpdate = true;
     casa.bairro.frente.visible = !nasRuas;
     if (CASA === 1) { casa.abrir(final ? 0 : rampa(u, 1.5, 2.3)); casa.noite(noite); casa.bairro.g.visible = u < 4.6 || final; if (u > 4.6) casa.bairro.frente.visible = false; }
@@ -146,6 +159,7 @@ function render(t) {
       const fora = u < 3.4 || final, [a1, a2, a3] = casa.andar, tudo = sol.shadow.needsUpdate;
       a1.visible = tudo || fora || u < 15.9; a2.visible = tudo || fora || (u > 13.4 && u < 26.4); a3.visible = tudo || fora || u > 15; casa.vista.visible = u > 24.8 && !final;
     }
+    refletir();
     imagem.desenhar(escuro);
   }
   TAGS.forEach((g) => {

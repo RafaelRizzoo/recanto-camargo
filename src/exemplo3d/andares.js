@@ -26,7 +26,7 @@ function caracol(g) {
   const solda = (x, y, z, r) => { const b = bola(g, x, y, z, r, r * 0.7, r, ferro); b.castShadow = false; };
   // poste, sapata parafusada e pinha
   cone(g, 0.038, 0.038, sobe + 0.96, cx, Y2 + (sobe + 0.96) / 2, cz, ferro); torno(g, [[0, 0], [0.105, 0], [0.105, 0.01], [0.06, 0.014], [0.042, 0.03], [0, 0.03]], cx, Y2, cz, ferro); for (let i = 0; i < 4; i++) cone(g, 0.009, 0.009, 0.012, ...em(i * PI / 2 + 0.78, 0.082, Y2 + 0.015), M.aluminio());
-  torno(g, [[0, 0], [0.046, 0], [0.046, 0.012], [0.03, 0.02], [0.05, 0.05], [0.046, 0.08], [0.02, 0.1], [0, 0.104]], cx, topo + 0.95, cz, ferro);
+  torno(g, [[0, 0], [0.046, 0], [0.046, 0.012], [0.03, 0.02], ...Array.from({ length: 13 }, (_, i) => { const a = -0.95 + (i / 12) * 2.52; return [Math.max(0, Math.cos(a) * 0.05), 0.062 + Math.sin(a) * 0.05]; })], cx, topo + 0.95, cz, ferro);
   // degrau: chapa trapezoidal de quinas vivas, com as três abas dobradas para baixo
   const dentro = 0.05, meio = 0.152, forma = new THREE.Shape(); forma.moveTo(-dentro, 0.03); forma.lineTo(dentro, 0.03); forma.lineTo(meio, RF); forma.lineTo(-meio, RF); forma.closePath();
   const tampo = new THREE.ExtrudeGeometry(forma, { depth: 0.006, bevelEnabled: false }); tampo.rotateX(PI / 2);
