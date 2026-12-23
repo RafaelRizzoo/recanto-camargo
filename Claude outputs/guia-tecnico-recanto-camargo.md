@@ -56,10 +56,10 @@ recanto-camargo/
 Estados: `PENDENTE → PAGAMENTO_PENDENTE → CONFIRMADA → CONCLUIDA`, com saídas para `RECUSADA` e `CANCELADA`.
 
 ## 5. Regras de negócio
-- **Preço por noite:** data especial (feriado/festa, tabela `dat_datadinamica`) > fim de semana (noites de **sexta e sábado**) > dia de semana. Hoje: R$ 350 semana, R$ 450 fim de semana, nas duas unidades. Taxa de limpeza fixa de R$ 80.
+- **Preço por noite:** data especial (feriado/festa, tabela `dat_datadinamica`) > fim de semana (noites de **sexta e sábado**) > dia de semana. Hoje: R$ 350 semana, R$ 450 fim de semana, nas duas unidades. Não há taxa de limpeza.
 - **Conflito de datas:** `checkin < saída existente E checkout > entrada existente`. Check-in às 14h, check-out às 11h, então uma reserva pode começar no dia em que outra termina.
 - **Capacidade:** 1 a 10 hóspedes (validado no servidor).
-- **Cupons:** percentual ou valor fixo; público (todos, primeira reserva, cliente específico, etc.), limite de usos, mínimo de noites, validade. O desconto incide sobre o total, incluindo a taxa de limpeza. O cupom fica preso à reserva pendente e volta a valer se ela for recusada ou cancelada (testado).
+- **Cupons:** percentual ou valor fixo; público (todos, primeira reserva, cliente específico, etc.), limite de usos, mínimo de noites, validade. O desconto incide sobre o total das diárias. O cupom fica preso à reserva pendente e volta a valer se ela for recusada ou cancelada (testado).
 - **Cancelamento pelo hóspede:** 7 dias ou mais = 100% de reembolso; de 48 horas a 7 dias = 50%; menos de 48 horas = 0%. Cancelamento pelo proprietário = 100% sempre.
 - **Avaliações:** o hóspede avalia a estadia, o proprietário responde, e também avalia o hóspede.
 - **Rotinas automáticas (a cada 1 hora):** lembrete de check-in (48 h antes), convite de avaliação (24 h após o checkout, até 30 dias) e limpeza de reservas abandonadas.
