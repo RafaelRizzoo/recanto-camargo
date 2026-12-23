@@ -729,7 +729,7 @@ function CardReserva({ reserva, onVer, onCancelar, onAvaliar, onPagar, pagando =
         <div className="cli-card-rodape">
           <div>
             <div className="cli-card-valor">{fmtMoeda(reserva.total ?? reserva.valorTotal)}</div>
-            <div className="cli-card-valor-diaria">{textoNoites(t, n)} · {t('com taxa de limpeza')}</div>
+            <div className="cli-card-valor-diaria">{textoNoites(t, n)}</div>
           </div>
           <div className="cli-card-acoes">
             {reserva.status === 'pagamento pendente' && onPagar && (

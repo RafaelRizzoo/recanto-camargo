@@ -2804,7 +2804,7 @@ function PainelDiaria({ imovelId }) {
       <div className="diaria-grid">
         <CartaoPreco
           titulo="Dia de semana"
-          ajuda="Noites de domingo a quinta. A taxa de limpeza é cobrada à parte."
+          ajuda="Noites de domingo a quinta."
           valorAtual={precos.semana}
           tipo="SEMANA"
           imovelId={imovelId}

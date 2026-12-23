@@ -72,8 +72,6 @@ async function resolverImovel(executor, valor, { proprietarioId = null, somenteA
     return { id: imoveis[0].Imo_Id, nome: imoveis[0].Imo_Nome, valorDiaria: Number(imoveis[0].Imo_ValorFixo) };
 }
 
-const TAXA_LIMPEZA = 80;
-
 // Noites de sexta e sábado usam o preço de fim de semana (getUTCDay: 5 = sexta, 6 = sábado).
 const DIAS_FIM_DE_SEMANA = [5, 6];
 
@@ -126,8 +124,7 @@ async function calcularValorEstadia(executor, imoId, checkinStr, checkoutStr) {
         valorSemana,
         valorFimSemana,
         subtotal: subtotalCentavos / 100,
-        taxaLimpeza: TAXA_LIMPEZA,
-        total: (subtotalCentavos + TAXA_LIMPEZA * 100) / 100,
+        total: subtotalCentavos / 100,
     };
 }
 
@@ -457,6 +454,5 @@ module.exports = {
     conciliarReservasConcluidas,
     resolverImovel,
     IMOVEL_PADRAO_ID,
-    calcularValorEstadia,
-    TAXA_LIMPEZA
+    calcularValorEstadia
 };

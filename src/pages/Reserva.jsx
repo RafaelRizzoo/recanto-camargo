@@ -18,7 +18,6 @@ import './Reserva.css';
 
 // Valores de referência só para quando a API não responde; o valor real vem de /api/reservas/cotacao.
 const DIARIA_REFERENCIA = { semana: 350, fimSemana: 450 };
-const TAXA_LIMPEZA = 80;
 const MAPS_URL = 'https://www.google.com/maps?q=Recanto+Camargo+Aparecida+SP';
 const MAPS_URL_R2 = 'https://www.google.com/maps?q=' + encodeURIComponent('Américo Ferreira Iria, 240 - Ponte Alta, Aparecida - SP');
 
@@ -138,7 +137,7 @@ function Reserva() {
   })();
 
   // Apenas PREVIEW para o usuário; o valor definitivo é sempre recalculado no servidor.
-  const valorBasePreview = subtotal + TAXA_LIMPEZA;
+  const valorBasePreview = subtotal;
   let desconto = 0;
   if (cupomAplicado) {
     if (cupomAplicado.tipoDesconto === 'PERCENTUAL') {
@@ -516,7 +515,6 @@ function Reserva() {
                       <span>{formatarMoeda(linha.valor * linha.qtd)}</span>
                     </div>
                   ))}
-                  <div><span>{t('Taxa de limpeza')}</span><span>{formatarMoeda(TAXA_LIMPEZA)}</span></div>
                   {cupomAplicado && (
                     <div className="rc-res-desconto"><span>{t('Desconto')} ({cupomAplicado.codigo})</span><span>-{formatarMoeda(desconto)}</span></div>
                   )}
@@ -577,7 +575,6 @@ function Reserva() {
                       <div><i className="bi bi-box-arrow-right" aria-hidden="true" /><small>{t('Saída')}</small><b>{t('até as 11h')}</b></div>
                     </div>
                     <ul className="rc-res-infos-lista">
-                      <li><i className="bi bi-droplet" aria-hidden="true" /> <span>{t('Taxa de limpeza única')}</span><b>{formatarMoeda(TAXA_LIMPEZA)}</b></li>
                       <li><i className="bi bi-shield-check" aria-hidden="true" /> <span>{t('Cancelamento gratuito até 7 dias antes')}</span></li>
                     </ul>
                   </div>
